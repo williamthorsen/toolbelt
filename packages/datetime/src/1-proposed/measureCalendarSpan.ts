@@ -1,4 +1,5 @@
 const DAY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/u;
+const THIRTY_DAY_MONTHS: ReadonlySet<number> = new Set([4, 6, 9, 11]);
 
 /**
  * Measures the span from `startDay` to `endDay`, both `YYYY-MM-DD` days in the proleptic Gregorian calendar, as the
@@ -72,7 +73,7 @@ function countDaysInMonth(year: number, month: number): number {
   if (month === 2) {
     return isLeapYear(year) ? 29 : 28;
   }
-  return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+  return THIRTY_DAY_MONTHS.has(month) ? 30 : 31;
 }
 
 /**

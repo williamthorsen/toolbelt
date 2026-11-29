@@ -21,7 +21,7 @@ describe(formatCalendarSpan, () => {
   it.each([
     { span: { years: -1, months: 0, days: 0 } },
     { span: { years: 0, months: 1.5, days: 0 } },
-    { span: { years: 0, months: 0, days: Number.NaN } },
+    { span: { years: 0, months: 0, days: NaN } },
     { span: { years: 0, months: 0, days: Infinity } },
   ])('rejects $span', ({ span }) => {
     expect(() => formatCalendarSpan(span)).toThrow(RangeError);
