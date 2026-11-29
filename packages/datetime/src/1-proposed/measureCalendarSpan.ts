@@ -6,7 +6,8 @@ const THIRTY_DAY_MONTHS: ReadonlySet<number> = new Set([4, 6, 9, 11]);
  * most whole years, then whole months, that fit, followed by the remaining days. A month added to a day past the end
  * of the target month lands on that month's last day, as `Temporal.PlainDate.add` does with `overflow: 'constrain'`,
  * so 2024-01-31 to 2024-02-29 is one month. Years and months are added to `startDay` in a single step, as Temporal
- * adds them.
+ * adds them. This differs from `Temporal.PlainDate.until`, which does not count a month that clamping alone
+ * completes: It measures 2002-12-31 to 2003-02-28 as 1 month and 28 days.
  *
  * @example
  * measureCalendarSpan('2024-01-15', '2025-03-20'); // { years: 1, months: 2, days: 5 }
