@@ -24,4 +24,12 @@ formatRelativeTime('2026-11-19T12:00:00Z', Date.parse('2026-11-22T12:00:00Z'), {
 
 `formatRelativeTime` describes a time relative to `now` in the largest unit that the elapsed time reaches, such as "yesterday" or "in 2 hours". The caller passes `now` rather than the function reading the clock, so that one value renders a whole table and a test controls time.
 
-The export is in the `/proposed` tier, and its shape may change in any release.
+```ts
+import { formatCalendarSpan, measureCalendarSpan } from '@williamthorsen/toolbelt.datetime/proposed';
+
+formatCalendarSpan(measureCalendarSpan('2024-01-31', '2025-03-05')); // '1 year, 1 month, 5 days'
+```
+
+`measureCalendarSpan` counts the whole years, months, and days between two `YYYY-MM-DD` days, and `formatCalendarSpan` renders the result. Use them for a span between calendar days, whose months and years vary in length; `formatDuration` measures in fixed-length units and misstates such a span.
+
+These exports are in the `/proposed` tier, and their shape may change in any release.
