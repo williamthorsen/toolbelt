@@ -1,5 +1,27 @@
 [
   {
+    "version": "5.2.0",
+    "date": "2026-11-29",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds `measureCalendarSpan`, which counts the whole years, months, and days between two `YYYY-MM-DD` days and counts a month as whole when its end falls on the last day of a shorter month: 2024-01-31 to 2024-02-29 is 1 month. (#803)",
+            "hash": "549a212df6c3d9d66f1e5a863bee22d5ad59c883",
+            "entry": 1
+          },
+          {
+            "description": "Adds `formatCalendarSpan`, which renders a span from `measureCalendarSpan` as English text, such as `1 year, 2 months, 5 days`, and leaves out each zero component. (#803)",
+            "hash": "549a212df6c3d9d66f1e5a863bee22d5ad59c883",
+            "entry": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "5.1.0",
     "date": "2026-11-23",
     "sections": [

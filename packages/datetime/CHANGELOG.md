@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 5.2.0 — 2026-11-29
+
+### 🎉 Features
+
+- Adds `measureCalendarSpan`, which counts the whole years, months, and days between two `YYYY-MM-DD` days and counts a month as whole when its end falls on the last day of a shorter month: 2024-01-31 to 2024-02-29 is 1 month. (#803)
+- Adds `formatCalendarSpan`, which renders a span from `measureCalendarSpan` as English text, such as `1 year, 2 months, 5 days`, and leaves out each zero component. (#803)
+
 ## 5.1.0 — 2026-11-23
 
 ### 🎉 Features
