@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.4.0 — 2026-12-04
+
+### 🎉 Features
+
+- Adds an optional `prepareLaunch` hook to `AgentProfile`, which receives the stdio declarations of the run's tool server and returns the args and env that `runPrompt` adds to the agent process, for a harness that reads its MCP servers only from the configuration with which it is started. (#806)
+- Adds `rovoDevProfile`, an agent profile for Rovo Dev that starts `rovo acp` with a configuration written for each run, which bills the session to the site named by the required `siteUrl` and sends every tool and shell call to `permissionPolicy`, and on macOS also keeps the user's `~/.rovo` instructions, skills, and session records out of the run. (#807)
+
 ## 0.3.3 — 2026-11-19
 
 ### 📦 Dependencies
@@ -14,11 +21,6 @@ All notable changes to this project will be documented in this file.
 ### 🧪 Tests
 
 - Splits `runAcpPrompt.unit.test.ts` by aspect into the core file, `runAcpPrompt.permissions.unit.test.ts`, and `runAcpPrompt.tools.unit.test.ts`, which brings each under the 500-line `max-lines` limit, and moves their shared fixtures into `test-utils/runAcpPromptFixtures.ts`. (#716)
-
-### 📦 Dependencies
-
-- Bumped `@williamthorsen/toolbelt.errors` to 0.11.3
-- Bumped `@williamthorsen/toolbelt.guards` to 4.2.6
 
 ## 0.3.1 — 2026-11-16
 

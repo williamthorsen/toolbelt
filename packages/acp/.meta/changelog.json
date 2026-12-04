@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-04",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds an optional `prepareLaunch` hook to `AgentProfile`, which receives the stdio declarations of the run's tool server and returns the args and env that `runPrompt` adds to the agent process, for a harness that reads its MCP servers only from the configuration with which it is started. (#806)",
+            "hash": "cabab9bc9fda498b63eb00bc4777c085668ff94d",
+            "entry": 1
+          },
+          {
+            "description": "Adds `rovoDevProfile`, an agent profile for Rovo Dev that starts `rovo acp` with a configuration written for each run, which bills the session to the site named by the required `siteUrl` and sends every tool and shell call to `permissionPolicy`, and on macOS also keeps the user's `~/.rovo` instructions, skills, and session records out of the run. (#807)",
+            "hash": "67ac29d90d677f0dd4afb661d82827fb10ff919f",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.3",
     "date": "2026-11-19",
     "sections": [
@@ -26,14 +48,6 @@
             "hash": "45bcaa3f1e8822773ab9732df850baab8b239cda",
             "entry": 1
           }
-        ]
-      },
-      {
-        "title": "📦 Dependencies",
-        "audience": "dev",
-        "items": [
-          { "description": "Bumped `@williamthorsen/toolbelt.errors` to 0.11.3" },
-          { "description": "Bumped `@williamthorsen/toolbelt.guards` to 4.2.6" }
         ]
       }
     ]
