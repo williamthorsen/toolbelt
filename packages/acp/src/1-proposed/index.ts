@@ -1,4 +1,6 @@
 export type {
+  AgentLaunch,
+  AgentLaunchContext,
   AgentProfile,
   PermissionPolicy,
   PermissionPolicyContext,
@@ -14,6 +16,7 @@ export { codexProfile, type CodexProfileOptions } from './codexProfile.ts';
 export { runPrompt } from './runPrompt.ts';
 export type {
   Cost,
+  McpServerStdio,
   RequestPermissionRequest,
   SessionUpdate,
   StopReason,
