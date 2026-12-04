@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { BRIDGE_URL_VARIABLE } from '../../internal/mcpStdioBridge.ts';
 import type { FakeAgentConfig } from '../../test-utils/createFakeAgent.ts';
 import {
   createGreetingToolServer,
@@ -184,6 +185,30 @@ describe(runPrompt, () => {
       await expect(Array.fromAsync(runPrompt({ agent: profile, cwd: tmpdir(), prompt: 'hello' }))).rejects.toThrow(
         expect.objectContaining({ name: 'AgentRunError', stderrTail: '', exitCode: undefined, cause: failure }),
       );
+    });
+
+    it('stops serving the tools when the hook throws', async () => {
+      let bridgeUrl = '';
+      const profile: AgentProfile = {
+        command: process.execPath,
+        prepareLaunch: ({ mcpServers }) => {
+          bridgeUrl = mcpServers[0]?.env.find(({ name }) => name === BRIDGE_URL_VARIABLE)?.value ?? '';
+          return Promise.reject(new Error('cannot write the config'));
+        },
+      };
+
+      await expect(
+        Array.fromAsync(
+          runPrompt({
+            agent: profile,
+            cwd: tmpdir(),
+            prompt: 'hello',
+            tools: { name: 'app', createServer: createGreetingToolServer() },
+          }),
+        ),
+      ).rejects.toThrow(expect.objectContaining({ name: 'AgentRunError' }));
+      expect(bridgeUrl).not.toBe('');
+      await expect(fetch(bridgeUrl, { method: 'POST' })).rejects.toThrow(TypeError);
     });
 
     it("disposes the launch and rejects with the signal's reason, without starting the agent, when the signal aborts during the hook", async () => {
