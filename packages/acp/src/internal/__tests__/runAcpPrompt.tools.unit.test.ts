@@ -9,7 +9,7 @@ import {
 import { OPTIONS, TEXT_UPDATE } from '../../test-utils/runAcpPromptFixtures.ts';
 import type { RunEvent, RunPromptOptions } from '../../types/run.ts';
 import { BRIDGE_TOKEN_VARIABLE, BRIDGE_URL_VARIABLE } from '../mcpStdioBridge.ts';
-import { runAcpPrompt } from '../runAcpPrompt.ts';
+import { DEFAULT_ACP_RUN_SETTINGS, runAcpPrompt } from '../runAcpPrompt.ts';
 
 const TOOL_OPTIONS: RunPromptOptions = { ...OPTIONS, tools: { name: 'app', createServer: createGreetingToolServer() } };
 
@@ -44,6 +44,16 @@ describe(runAcpPrompt, () => {
       const server = findDeclaredServer(received);
       expect(server).toMatchObject({ type: 'http', name: 'app', headers: [{ name: 'Authorization' }] });
       expect(new URL(readDeclaredUrl(server)).hostname).toBe('127.0.0.1');
+    });
+
+    it('declares no servers when the tools were given to the agent at launch', async () => {
+      const { agent, received } = createFakeAgent({ mcpCapabilities: { acp: true, http: true } });
+
+      await Array.fromAsync(
+        runAcpPrompt(agent, TOOL_OPTIONS, { ...DEFAULT_ACP_RUN_SETTINGS, toolsServedAtLaunch: true }),
+      );
+
+      expect(findParams(received, 'session/new')).toMatchObject({ mcpServers: [] });
     });
 
     it('declares the stdio bridge, run with this Node, when the agent advertises neither', async () => {

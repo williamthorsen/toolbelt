@@ -105,7 +105,8 @@ export interface RunPromptOptions {
   readonly instructions?: string;
   /**
    * Served to the agent for the run, over the first MCP transport that the agent advertises among ACP, HTTP, and
-   * stdio. Without one, the session has no MCP servers.
+   * stdio, or, for a profile with `prepareLaunch`, over stdio declared to that hook. Without one, the session has no
+   * MCP servers.
    */
   readonly tools?: ToolServer;
   /** Answers the agent's permission requests. Without one, every request is refused. */
