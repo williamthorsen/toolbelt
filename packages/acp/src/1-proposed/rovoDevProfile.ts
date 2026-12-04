@@ -20,8 +20,9 @@ export interface RovoDevProfileOptions {
 /**
  * Returns the profile for Atlassian's Rovo Dev, through the Rovo CLI's `rovo acp`. Install the CLI as
  * https://community.atlassian.com/forums/discussion/3315222/introducing-rovo-cli-beta describes, and sign in once by
- * running `rovo`; the profile does not handle credentials. `siteUrl` is required because a session without a billing
- * site waits for a choice that it cannot ask for, and hangs.
+ * running `rovo`; the profile does not handle credentials, and a run that is not signed in starts the CLI's interactive
+ * login on stderr and waits rather than failing. `siteUrl` is required because a session without a billing site waits
+ * for a choice that it cannot ask for, and hangs.
  *
  * Each run is started with a configuration of its own, in a temporary directory removed when the run ends: the
  * billing site, the run's tool server, and every tool and shell command set to ask, so that each call reaches
