@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import {
   agent,
   type AgentApp,
@@ -35,6 +37,11 @@ export interface FakeAgentConfig {
    * arrives and before the configured updates. The text of its result is sent as an `agent_message_chunk`.
    */
   readonly callTool?: { readonly name: string };
+  /**
+   * A JSON file containing an array of MCP server declarations, read at `session/new` in place of the request's
+   * `mcpServers`, as a harness that reads its servers only from its launch configuration does.
+   */
+  readonly mcpConfigFile?: string;
   /** Returned from `session/new` as given; a later `session/set_mode` is recorded and does not change it. */
   readonly modes?: SessionModeState;
   /** Sent in order once the prompt arrives. */
@@ -86,7 +93,8 @@ export function createFakeAgent(config: FakeAgentConfig = {}): { agent: AgentApp
     })
     .onRequest(methods.agent.session.new, ({ params }) => {
       received.push({ method: methods.agent.session.new, params });
-      declaredServers = params.mcpServers;
+      declaredServers =
+        config.mcpConfigFile === undefined ? params.mcpServers : readMcpConfigFile(config.mcpConfigFile);
       return { sessionId: 'fake-session', ...(config.modes !== undefined && { modes: config.modes }) };
     })
     .onRequest(methods.agent.session.setMode, ({ params }) => {
@@ -185,6 +193,12 @@ async function callDeclaredTool(
   } finally {
     await mcpClient.close();
   }
+}
+
+/** Reads the MCP server declarations from a JSON file that the test wrote. */
+function readMcpConfigFile(filePath: string): readonly McpServerDeclaration[] {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- test scaffolding; the test writes the file.
+  return JSON.parse(readFileSync(filePath, 'utf8'));
 }
 
 /** Joins the text blocks of a tool result. */

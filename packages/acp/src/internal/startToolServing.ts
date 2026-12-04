@@ -7,6 +7,7 @@ import type {
   McpCapabilities,
   McpOverAcpProvider,
   McpServer as McpServerDeclaration,
+  McpServerStdio,
 } from '@agentclientprotocol/sdk/unstable';
 
 import type { ToolServer } from '../types/run.ts';
@@ -17,6 +18,11 @@ import { startMcpHttpEndpoint } from './startMcpHttpEndpoint.ts';
 /** The `mcpServers` entries that a session declares, and the serving behind them, stopped on disposal. */
 export interface ToolServing extends AsyncDisposable {
   readonly mcpServers: McpServerDeclaration[];
+}
+
+/** The stdio `mcpServers` entries that a run's launch declares, and the serving behind them, stopped on disposal. */
+export interface StdioToolServing extends AsyncDisposable {
+  readonly mcpServers: McpServerStdio[];
 }
 
 /** The ACP connection over which the client serves tools when the agent takes MCP over ACP. */
@@ -57,25 +63,38 @@ export async function startToolServing(
     };
   }
 
-  const bridgePath = transport === 'stdio' ? resolveBridgePath(bridgeModuleUrl) : undefined;
+  if (transport === 'stdio') return startStdioToolServing(tools);
+
   const endpoint = await startMcpHttpEndpoint(tools.createServer);
-  const declaration: McpServerDeclaration =
-    bridgePath === undefined
-      ? {
-          type: 'http',
-          name: tools.name,
-          url: endpoint.url,
-          headers: [{ name: 'Authorization', value: `Bearer ${endpoint.token}` }],
-        }
-      : {
-          name: tools.name,
-          command: process.execPath,
-          args: [bridgePath],
-          env: [
-            { name: BRIDGE_URL_VARIABLE, value: endpoint.url },
-            { name: BRIDGE_TOKEN_VARIABLE, value: endpoint.token },
-          ],
-        };
+  const declaration: McpServerDeclaration = {
+    type: 'http',
+    name: tools.name,
+    url: endpoint.url,
+    headers: [{ name: 'Authorization', value: `Bearer ${endpoint.token}` }],
+  };
+  return { mcpServers: [declaration], [Symbol.asyncDispose]: () => endpoint[Symbol.asyncDispose]() };
+}
+
+/**
+ * Starts serving `tools` over the stdio bridge, which needs no ACP connection, and returns the stdio declaration
+ * through which the agent runs the bridge. Without tools, declares none and serves nothing.
+ *
+ * @internal
+ */
+export async function startStdioToolServing(tools: ToolServer | undefined): Promise<StdioToolServing> {
+  if (tools === undefined) return { mcpServers: [], [Symbol.asyncDispose]: async () => {} };
+
+  const bridgePath = resolveBridgePath(bridgeModuleUrl);
+  const endpoint = await startMcpHttpEndpoint(tools.createServer);
+  const declaration: McpServerStdio = {
+    name: tools.name,
+    command: process.execPath,
+    args: [bridgePath],
+    env: [
+      { name: BRIDGE_URL_VARIABLE, value: endpoint.url },
+      { name: BRIDGE_TOKEN_VARIABLE, value: endpoint.token },
+    ],
+  };
   return { mcpServers: [declaration], [Symbol.asyncDispose]: () => endpoint[Symbol.asyncDispose]() };
 }
 

@@ -19,13 +19,20 @@ import type { PermissionPolicy, RunEvent, RunPromptOptions } from '../types/run.
 import { createEventQueue, type EventQueue } from './createEventQueue.ts';
 import { startToolServing } from './startToolServing.ts';
 
-/** Timing that a test shortens. */
+/** Timing that a test shortens, and how the run's tools reach the agent. */
 export interface AcpRunSettings {
   /** How long a cancelled turn may take to stop before the run gives up on the agent. */
   readonly cancelGraceMs: number;
+  /** Whether the agent was given the run's tools at launch, so that the session neither serves nor declares them. */
+  readonly toolsServedAtLaunch?: boolean;
 }
 
-const DEFAULT_SETTINGS: AcpRunSettings = { cancelGraceMs: 10_000 };
+/**
+ * The settings of a run that no test shortens.
+ *
+ * @internal
+ */
+export const DEFAULT_ACP_RUN_SETTINGS: AcpRunSettings = { cancelGraceMs: 10_000 };
 
 const CANCELLED: RequestPermissionResponse = { outcome: { outcome: 'cancelled' } };
 
@@ -33,15 +40,16 @@ const CANCELLED: RequestPermissionResponse = { outcome: { outcome: 'cancelled' }
  * Runs one prompt over an ACP connection to `target`, yielding the turn's updates and then its stop. The connection
  * closes when the turn stops, when the consumer stops iterating, or on a failure, which rejects the iteration. An abort
  * before the prompt is sent rejects with the signal's reason; one after it cancels the turn. A permission policy or a
- * profile's `isToolServerCall` that throws cancels the turn too, and the iteration then rejects with its error. The
- * app's tools are served for the turn and stop being served when the connection closes.
+ * profile's `isToolServerCall` that throws cancels the turn too, and the iteration then rejects with its error. Unless
+ * the agent was given them at launch, the app's tools are served for the turn and stop being served when the
+ * connection closes.
  *
  * @internal
  */
 export async function* runAcpPrompt(
   target: Stream | AgentApp,
   options: RunPromptOptions,
-  settings: AcpRunSettings = DEFAULT_SETTINGS,
+  settings: AcpRunSettings = DEFAULT_ACP_RUN_SETTINGS,
 ): AsyncGenerator<RunEvent> {
   const { signal } = options;
   signal?.throwIfAborted();
@@ -88,10 +96,11 @@ export async function* runAcpPrompt(
         await context.request(methods.agent.authenticate, { methodId: authMethodId });
       }
 
-      await using toolServing = await startToolServing(options.tools, initialized.agentCapabilities?.mcpCapabilities, {
-        context,
-        provider: mcpProvider,
-      });
+      await using toolServing = await startToolServing(
+        settings.toolsServedAtLaunch === true ? undefined : options.tools,
+        initialized.agentCapabilities?.mcpCapabilities,
+        { context, provider: mcpProvider },
+      );
 
       const instructions = options.instructions ?? '';
       const hasSystemPrompt = isNonNullable(initialized.agentCapabilities?.sessionCapabilities?.systemPrompt);

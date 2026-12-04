@@ -1,5 +1,6 @@
 import type {
   Cost,
+  McpServerStdio,
   RequestPermissionRequest,
   SessionUpdate,
   StopReason,
@@ -35,6 +36,30 @@ export interface AgentProfile {
    * cancels the turn and fails the run.
    */
   readonly isToolServerCall?: (request: RequestPermissionRequest, serverName: string) => boolean;
+  /**
+   * Prepares the agent's launch for one run, before `runPrompt` starts the agent, for a harness that reads its MCP
+   * servers only from the configuration that it is started with. Its presence serves the run's tools over the stdio
+   * bridge, declared only to this hook, whatever MCP transports the agent advertises, and `session/new` declares no
+   * `mcpServers`. The launch is disposed once the agent process has exited, however the run ends. A disposal that
+   * throws fails a run that otherwise succeeded with an `AgentRunError`, and is ignored when the run has already failed.
+   */
+  readonly prepareLaunch?: (context: AgentLaunchContext) => Promise<AgentLaunch>;
+}
+
+/** What `AgentProfile.prepareLaunch` is given for a run. */
+export interface AgentLaunchContext {
+  /** The run's working directory, an absolute path. */
+  readonly cwd: string;
+  /** The stdio declarations of the run's tool server, which the harness must start; empty when the run has none. */
+  readonly mcpServers: readonly McpServerStdio[];
+}
+
+/** What `AgentProfile.prepareLaunch` adds to the agent's process for a run, disposed when the run ends. */
+export interface AgentLaunch extends AsyncDisposable {
+  /** Arguments passed after the profile's `args`. */
+  readonly args?: readonly string[];
+  /** Variables set over the parent process's environment and the profile's `env`. */
+  readonly env?: Readonly<Record<string, string>>;
 }
 
 /** What a policy decides about one permission request. */
@@ -81,7 +106,8 @@ export interface RunPromptOptions {
   readonly instructions?: string;
   /**
    * Served to the agent for the run, over the first MCP transport that the agent advertises among ACP, HTTP, and
-   * stdio. Without one, the session has no MCP servers.
+   * stdio, or, for a profile with `prepareLaunch`, over stdio declared to that hook. Without one, the session has no
+   * MCP servers.
    */
   readonly tools?: ToolServer;
   /** Answers the agent's permission requests. Without one, every request is refused. */
