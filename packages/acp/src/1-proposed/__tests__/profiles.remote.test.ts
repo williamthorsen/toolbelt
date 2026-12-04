@@ -1,6 +1,6 @@
 import { constants } from 'node:fs';
-import { access, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -10,9 +10,10 @@ import {
   GREETING_TEXT,
   GREETING_TOOL_NAME,
 } from '../../test-utils/createGreetingToolServer.ts';
-import type { AgentProfile, RunEvent } from '../../types/run.ts';
+import type { AgentProfile, PermissionPolicy, RunEvent } from '../../types/run.ts';
 import { antigravityProfile } from '../antigravityProfile.ts';
 import { claudeCodeProfile } from '../claudeCodeProfile.ts';
+import { rovoDevProfile } from '../rovoDevProfile.ts';
 import { runPrompt } from '../runPrompt.ts';
 
 const TOOL_SERVER_NAME = 'app';
@@ -20,6 +21,8 @@ const TOOL_SERVER_NAME = 'app';
 const PROMPT = `Call the ${GREETING_TOOL_NAME} tool, then reply with exactly the text that it returned.`;
 
 const RUN_TIMEOUT_MS = 180_000;
+
+const ROVO_SITE_URL = process.env['TOOLBELT_ACP_ROVO_SITE_URL'];
 
 /**
  * An isolated Claude turn measured about 3,100 total tokens with adapter 0.107.0, and one that loaded the user's
@@ -71,6 +74,32 @@ describe.skipIf(!(await isOnPath('agy')))(antigravityProfile, () => {
   );
 });
 
+describe.skipIf(ROVO_SITE_URL === undefined || !(await isOnPath('rovo')))(rovoDevProfile, () => {
+  it(
+    "answers the call of the app's tool through the policy, leaving the user's session records alone",
+    async () => {
+      await using scratch = await createScratchDirectory();
+      const sessionsBefore = await listRovoSessions();
+      const titles: unknown[] = [];
+
+      const events = await runGreetingWithPolicy(
+        rovoDevProfile({ siteUrl: ROVO_SITE_URL ?? '' }),
+        scratch.path,
+        ({ toolCall }) => {
+          titles.push(toolCall.title);
+          return toolCall.title === GREETING_TOOL_NAME ? 'allow' : undefined;
+        },
+      );
+
+      expect(titles).toContain(GREETING_TOOL_NAME);
+      // The agent reaches the tool through a gateway tool, whose title is not the tool's.
+      expect(listCompletedToolTitles(events)).not.toHaveLength(0);
+      await expect(listRovoSessions()).resolves.toStrictEqual(await listExpectedRovoSessions(sessionsBefore));
+    },
+    RUN_TIMEOUT_MS,
+  );
+});
+
 // region | Helpers
 /** Creates a scratch directory, removed when the returned handle is disposed. */
 async function createScratchDirectory(): Promise<AsyncDisposable & { readonly path: string }> {
@@ -111,6 +140,23 @@ function listCompletedToolTitles(events: readonly RunEvent[]): string[] {
   return completed;
 }
 
+/**
+ * Lists the session records that the user's `HOME` should hold after a run: those from before it on macOS, where the
+ * run has a `HOME` of its own, and whatever it holds elsewhere, where the run writes to the user's.
+ */
+async function listExpectedRovoSessions(before: readonly string[]): Promise<readonly string[]> {
+  return process.platform === 'darwin' ? before : listRovoSessions();
+}
+
+/** Lists the names of the entries in the user's Rovo Dev session records, or none when it has none. */
+async function listRovoSessions(): Promise<string[]> {
+  try {
+    return (await readdir(path.join(homedir(), '.rovo', 'sessions'))).toSorted();
+  } catch {
+    return [];
+  }
+}
+
 /** Lists the turn's tool-call updates. */
 function listToolCalls(events: readonly RunEvent[]): unknown[] {
   return events.flatMap((event) =>
@@ -149,6 +195,23 @@ async function runGreeting(agent: AgentProfile, cwd: string): Promise<RunEvent[]
       cwd,
       prompt: PROMPT,
       tools: { name: TOOL_SERVER_NAME, createServer: createGreetingToolServer(), isPreapproved: true },
+    }),
+  );
+}
+
+/** Runs the greeting prompt on `agent`, answering every permission request through `permissionPolicy`. */
+async function runGreetingWithPolicy(
+  agent: AgentProfile,
+  cwd: string,
+  permissionPolicy: PermissionPolicy,
+): Promise<RunEvent[]> {
+  return Array.fromAsync(
+    runPrompt({
+      agent,
+      cwd,
+      prompt: PROMPT,
+      tools: { name: TOOL_SERVER_NAME, createServer: createGreetingToolServer() },
+      permissionPolicy,
     }),
   );
 }

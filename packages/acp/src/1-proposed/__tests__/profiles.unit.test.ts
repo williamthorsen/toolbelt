@@ -7,6 +7,9 @@ import { describe, expect, it } from 'vitest';
 import { antigravityProfile } from '../antigravityProfile.ts';
 import { claudeCodeProfile } from '../claudeCodeProfile.ts';
 import { codexProfile } from '../codexProfile.ts';
+import { rovoDevProfile } from '../rovoDevProfile.ts';
+
+const SITE_URL = 'https://example.atlassian.net';
 
 describe(claudeCodeProfile, () => {
   it('starts the adapter on PATH in the asking mode, without the user settings or built-in tools', () => {
@@ -103,6 +106,33 @@ describe(codexProfile, () => {
   it('takes the command', () => {
     expect(codexProfile({ command: '/opt/bin/codex-acp' }).command).toBe('/opt/bin/codex-acp');
   });
+});
+
+describe(rovoDevProfile, () => {
+  it('starts rovo acp on PATH in the default mode, with the update check off, preparing each launch', () => {
+    expect(rovoDevProfile({ siteUrl: SITE_URL })).toStrictEqual({
+      command: 'rovo',
+      args: ['acp'],
+      env: { ROVO_UPGRADE_MODE: 'off' },
+      permissionModeId: 'default',
+      prepareLaunch: expect.any(Function),
+    });
+  });
+
+  it('cannot identify a call of a tool on an MCP server', () => {
+    expect(rovoDevProfile({ siteUrl: SITE_URL })).not.toHaveProperty('isToolServerCall');
+  });
+
+  it('takes the command', () => {
+    expect(rovoDevProfile({ siteUrl: SITE_URL, command: '/opt/bin/rovo' }).command).toBe('/opt/bin/rovo');
+  });
+
+  it.for(['example.atlassian.net', 'ftp://example.atlassian.net', ''])(
+    'rejects the site URL %j, which is not an absolute https: URL',
+    (siteUrl) => {
+      expect(() => rovoDevProfile({ siteUrl })).toThrow(TypeError);
+    },
+  );
 });
 
 // region | Helpers
