@@ -40,7 +40,8 @@ export interface AgentProfile {
    * Prepares the agent's launch for one run, before `runPrompt` starts the agent, for a harness that reads its MCP
    * servers only from the configuration that it is started with. Its presence serves the run's tools over the stdio
    * bridge, declared only to this hook, whatever MCP transports the agent advertises, and `session/new` declares no
-   * `mcpServers`. The launch is disposed once the agent process has exited, however the run ends.
+   * `mcpServers`. The launch is disposed once the agent process has exited, however the run ends. A disposal that
+   * throws fails a run that otherwise succeeded with an `AgentRunError`, and is ignored when the run has already failed.
    */
   readonly prepareLaunch?: (context: AgentLaunchContext) => Promise<AgentLaunch>;
 }
