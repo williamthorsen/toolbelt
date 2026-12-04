@@ -24,11 +24,11 @@ const TERMINATE_GRACE_MS = 2000;
  * endpoint on `127.0.0.1` that answers only the run's bearer token, and otherwise a stdio bridge that the agent runs
  * with this process's Node. A profile with `prepareLaunch` instead has its tools served over that bridge before the
  * agent starts, declared only to the hook, and the agent is started with the args and env of the launch that the hook
- * returns, which is disposed once the agent process has exited. Aborting `signal` before the prompt is sent rejects with the signal's reason; aborting it
- * afterwards cancels the turn, which ends with a `cancelled` stop, or rejects with the reason when the agent does not
- * stop within 10 seconds. Any other failure rejects with an `AgentRunError`, a policy or a profile's `isToolServerCall`
- * that throws included, which also cancels the turn. The agent process is stopped when the run ends, however it ends,
- * including when the consumer stops iterating.
+ * returns, which is disposed once the agent process has exited. Aborting `signal` before the prompt is sent rejects
+ * with the signal's reason; aborting it afterwards cancels the turn, which ends with a `cancelled` stop, or rejects
+ * with the reason when the agent does not stop within 10 seconds. Any other failure rejects with an `AgentRunError`, a
+ * policy or a profile's `isToolServerCall` that throws included, which also cancels the turn. The agent process is
+ * stopped when the run ends, however it ends, including when the consumer stops iterating.
  *
  * @category ACP
  * @stage proposed
@@ -105,7 +105,7 @@ async function prepareAgentLaunch(options: RunPromptOptions): Promise<PreparedLa
   }
 }
 
-/** Starts the agent process with the launch's args and env, runs the prompt on it, and stops it however the run ends. */
+/** Starts the agent with the launch's args and env, runs the prompt on it, and stops it however the run ends. */
 async function* runAgentProcess(options: RunPromptOptions, launch: PreparedLaunch): AsyncGenerator<RunEvent> {
   const { agent, signal } = options;
 

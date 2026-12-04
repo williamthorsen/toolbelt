@@ -197,7 +197,7 @@ async function callDeclaredTool(
 
 /** Reads the MCP server declarations from a JSON file that the test wrote. */
 function readMcpConfigFile(filePath: string): readonly McpServerDeclaration[] {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- test scaffolding; the test that names this file writes it.
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- test scaffolding; the test writes the file.
   return JSON.parse(readFileSync(filePath, 'utf8'));
 }
 
