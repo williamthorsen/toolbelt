@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import {
   createFakeRequest,
@@ -24,13 +24,22 @@ describe(listIssueSummaries, () => {
     await expect(listIssueSummaries(request, { jql: JQL, limit: 20 })).resolves.toStrictEqual([
       {
         blockers: [],
+        customFields: {},
         hasChildren: false,
         key: 'PROJ-2',
         status: 'In Progress',
         summary: 'Work item 2',
         updated: UPDATED,
       },
-      { blockers: [], hasChildren: false, key: 'PROJ-1', status: 'To Do', summary: 'Work item 1', updated: UPDATED },
+      {
+        blockers: [],
+        customFields: {},
+        hasChildren: false,
+        key: 'PROJ-1',
+        status: 'To Do',
+        summary: 'Work item 1',
+        updated: UPDATED,
+      },
     ]);
   });
 
@@ -51,7 +60,7 @@ describe(listIssueSummaries, () => {
     const { request } = createFakeRequest({ [SEARCH_PATH]: routeSearch({ json: { issues: [issue] } }) });
 
     await expect(listIssueSummaries(request, { jql: JQL, limit: 1 })).resolves.toStrictEqual([
-      { blockers: [], hasChildren: false, key: 'PROJ-1', status: '', summary: '', updated: UPDATED },
+      { blockers: [], customFields: {}, hasChildren: false, key: 'PROJ-1', status: '', summary: '', updated: UPDATED },
     ]);
   });
 
@@ -133,6 +142,57 @@ describe(listIssueSummaries, () => {
     const [summary] = await listIssueSummaries(request, { blockingLinkTypeId: '10400', jql: JQL, limit: 20 });
 
     expect(summary?.blockers).toStrictEqual(['PROJ-8']);
+  });
+
+  it('returns the value of each named custom field as Jira returns it, keyed by field id', async () => {
+    const option = { id: '10100', value: 'toolbelt' };
+    const { request } = createFakeRequest({
+      [SEARCH_PATH]: routeSearch({
+        json: { issues: [buildIssue(1, { customfield_10042: option, customfield_10043: 3 })] },
+      }),
+    });
+
+    const [summary] = await listIssueSummaries(request, {
+      customFields: ['customfield_10042', 'customfield_10043'],
+      jql: JQL,
+      limit: 20,
+    });
+
+    expect(summary?.customFields).toStrictEqual({ customfield_10042: option, customfield_10043: 3 });
+  });
+
+  it('leaves out a named custom field that the work item lacks or holds as null', async () => {
+    const { request } = createFakeRequest({
+      [SEARCH_PATH]: routeSearch({ json: { issues: [buildIssue(1, { customfield_10043: null })] } }),
+    });
+
+    const [summary] = await listIssueSummaries(request, {
+      customFields: ['customfield_10042', 'customfield_10043'],
+      jql: JQL,
+      limit: 20,
+    });
+
+    expect(summary?.customFields).toStrictEqual({});
+  });
+
+  it('requests each named custom field once, after the summary fields', async () => {
+    const { calls, request } = createFakeRequest({ [SEARCH_PATH]: routeSearch({ json: { issues: [] } }) });
+
+    await listIssueSummaries(request, {
+      customFields: ['customfield_10042', 'customfield_10042'],
+      jql: JQL,
+      limit: 20,
+    });
+
+    expect(calls[0]?.body).toMatchObject({
+      fields: ['issuelinks', 'parent', 'status', 'subtasks', 'summary', 'updated', 'customfield_10042'],
+    });
+  });
+
+  it('keys the custom-field record by the named ids', () => {
+    expectTypeOf(listIssueSummaries<'customfield_10042'>)
+      .returns.resolves.items.toHaveProperty('customFields')
+      .toEqualTypeOf<Readonly<Partial<Record<'customfield_10042', unknown>>>>();
   });
 
   it('marks a work item with sub-tasks as having children without searching for them', async () => {
@@ -226,6 +286,18 @@ describe(listIssueSummaries, () => {
     await expect(reading).rejects.toThrow('returned work items that this cannot read');
     await expect(reading).rejects.toBeInstanceOf(JiraResponseError);
   });
+
+  it.each(['summary', 'customfield_', 'customfield_10042x', 'Customfield_10042'])(
+    "refuses the custom field id '%s' before issuing any request",
+    async (id) => {
+      const { calls, request } = createFakeRequest({});
+
+      await expect(listIssueSummaries(request, { customFields: [id], jql: JQL, limit: 20 })).rejects.toThrow(
+        `Received '${id}'`,
+      );
+      expect(calls).toHaveLength(0);
+    },
+  );
 
   it.each([0, -1, 1.5])('refuses a limit of %d before issuing any request', async (limit) => {
     const { calls, request } = createFakeRequest({});
