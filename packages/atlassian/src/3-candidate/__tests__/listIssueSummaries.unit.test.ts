@@ -12,6 +12,7 @@ import { listIssueSummaries } from '../listIssueSummaries.ts';
 const SEARCH_PATH = 'POST /rest/api/3/search/jql';
 const JQL = 'project = "PROJ" ORDER BY created DESC';
 const UPDATED = '2026-12-01T10:00:00.000+0000';
+const NO_CHILDREN: FakeResponse = { json: { issues: [] } };
 const BLOCKS = { id: '10000', inward: 'is blocked by', name: 'Blocks', outward: 'blocks' };
 
 describe(listIssueSummaries, () => {
@@ -251,7 +252,7 @@ function buildChild(id: number, parent: string): unknown {
 }
 
 /** Builds one search result in the shape that the search returns, with `fields` overriding the defaults. */
-function buildIssue(id: number, fields: { readonly status?: string; readonly [field: string]: unknown } = {}): unknown {
+function buildIssue(id: number, fields: { readonly [field: string]: unknown; readonly status?: string } = {}): unknown {
   const { status = 'To Do', ...rest } = fields;
   return {
     fields: { status: { name: status }, summary: `Work item ${id}`, updated: UPDATED, ...rest },
@@ -285,7 +286,7 @@ function readJql(body: unknown): string {
  */
 function routeSearch(
   matches: FakeResponse | FakeRouteSequence,
-  children: FakeResponse | FakeRouteSequence = { json: { issues: [] } },
+  children: FakeResponse | FakeRouteSequence = NO_CHILDREN,
 ): FakeRoute {
   const counts = { children: 0, matches: 0 };
   return (body) => {

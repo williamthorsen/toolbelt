@@ -12,8 +12,9 @@ const SEARCH_FIELDS = ['issuelinks', 'parent', 'status', 'subtasks', 'summary', 
 
 /**
  * Collects up to `limit` work items matched by a JQL query, in the query's order, following the search's page
- * token until the limit is reached or the pages run out. `limit` is a positive integer. The caller composes the
- * query: Nothing here quotes a value into it.
+ * token until the limit is reached or the pages run out, then settles `hasChildren` through one `parent in (...)`
+ * search per page of matches. `limit` is a positive integer. The caller composes the query: Nothing here quotes a
+ * value into it.
  *
  * @category Jira
  * @experimental
