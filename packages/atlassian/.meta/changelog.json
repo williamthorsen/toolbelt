@@ -1,5 +1,37 @@
 [
   {
+    "version": "0.10.0",
+    "date": "2026-12-12",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds `parent`, `blockers`, and `updated` to each `IssueSummary` returned by `listIssueSummaries`, with `blockers` listing once each the keys of the work items that block this one and are outside the Done status category. (#810)",
+            "hash": "d204d4486575e6d765ce91a62a6962963e8ffd8a",
+            "entry": 1
+          },
+          {
+            "description": "Adds `hasChildren` to each `IssueSummary`, which `listIssueSummaries` reads from a work item's sub-tasks or, for a work item without sub-tasks, from one extra `parent in (...)` search per 100 matched work items. (#810)",
+            "hash": "d204d4486575e6d765ce91a62a6962963e8ffd8a",
+            "entry": 2
+          },
+          {
+            "description": "Adds the optional `blockingLinkTypeId` to the options of `listIssueSummaries`, which names the link type whose inward links count as blockers and defaults to the id of Jira Cloud's built-in \"Blocks\" type, so that a renamed type still yields blockers. (#810)",
+            "hash": "d204d4486575e6d765ce91a62a6962963e8ffd8a",
+            "entry": 3
+          },
+          {
+            "description": "Adds a `customFields` option to `listIssueSummaries`, which takes custom field ids of the form `customfield_{digits}` and adds a `customFields` property to each summary that contains the value of each named field as Jira returns it, keyed by field id. (#811)",
+            "hash": "7f75588761f959507cd487a47da8cf538fbb0602",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.9.4",
     "date": "2026-11-19",
     "sections": [

@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.10.0 — 2026-12-12
+
+### 🎉 Features
+
+- Adds `parent`, `blockers`, and `updated` to each `IssueSummary` returned by `listIssueSummaries`, with `blockers` listing once each the keys of the work items that block this one and are outside the Done status category. (#810)
+- Adds `hasChildren` to each `IssueSummary`, which `listIssueSummaries` reads from a work item's sub-tasks or, for a work item without sub-tasks, from one extra `parent in (...)` search per 100 matched work items. (#810)
+- Adds the optional `blockingLinkTypeId` to the options of `listIssueSummaries`, which names the link type whose inward links count as blockers and defaults to the id of Jira Cloud's built-in "Blocks" type, so that a renamed type still yields blockers. (#810)
+- Adds a `customFields` option to `listIssueSummaries`, which takes custom field ids of the form `customfield_{digits}` and adds a `customFields` property to each summary that contains the value of each named field as Jira returns it, keyed by field id. (#811)
+
 ## 0.9.4 — 2026-11-19
 
 ### 📦 Dependencies
