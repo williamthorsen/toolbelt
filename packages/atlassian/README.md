@@ -67,7 +67,7 @@ The service defaults to `toolbelt.atlassian.jira`; pass `service` to read anothe
 
 ### Token scopes
 
-A scoped API token targets one app, so this needs a **Jira** token. Grant it these 23 granular scopes, which the reconciler's twelve endpoints require and nothing more:
+A scoped API token targets one app, so this needs a **Jira** token. Grant it these 23 granular scopes, which the package's thirteen endpoints require and nothing more:
 
 ```
 read:application-role:jira            read:project-category:jira
@@ -97,11 +97,14 @@ Which endpoint needs what, so that a narrower grant can be derived for a subset 
 | `GET /rest/api/3/statuses/search`              | `read:workflow:jira`                                                                                                                                                                                                                                                                         |
 | `PUT /rest/api/3/statuses`                     | `write:workflow:jira`                                                                                                                                                                                                                                                                        |
 | `POST /rest/api/3/search/jql`                  | `read:field.default-value:jira`, `read:field.option:jira`, `read:field:jira`, `read:group:jira`, `read:issue-details:jira`                                                                                                                                                                   |
+| `GET /rest/api/3/jql/autocompletedata`         | `read:field:jira`                                                                                                                                                                                                                                                                            |
 | `GET /rest/agile/1.0/board`                    | `read:board-scope:jira-software`, `read:project:jira`                                                                                                                                                                                                                                        |
 | `GET /rest/agile/1.0/board/{id}/features`      | `read:board-scope.admin:jira-software`                                                                                                                                                                                                                                                       |
 | `PUT /rest/agile/1.0/board/{id}/features`      | `write:board-scope.admin:jira-software`                                                                                                                                                                                                                                                      |
 | `GET /rest/agile/1.0/board/{id}/configuration` | `read:board-scope.admin:jira-software`, `read:project:jira`                                                                                                                                                                                                                                  |
 | `POST /rest/agile/1.0/backlog/{boardId}/issue` | `write:board-scope:jira-software`                                                                                                                                                                                                                                                            |
+
+Jira marks `read:field:jira` as Beta for `GET /rest/api/3/jql/autocompletedata`; the classic alternative is `read:jira-work`.
 
 Only `read:project:jira` is in the grant for the Agile calls as well as for the project read; every other scope is required by the endpoint that names it.
 
@@ -183,6 +186,7 @@ Each takes the transport as its first argument and constructs none of its own. A
 | `applyBoardFeatures(request, configuration, plan)`                                | One call per board-feature toggle in the plan                                                                                                                                                                                     |
 | `listIssueKeys(request, jql)`                                                     | Every work-item key matched by a JQL query, following the search's page token                                                                                                                                                     |
 | `listIssueSummaries(request, { jql, limit, blockingLinkTypeId?, customFields? })` | Up to `limit` work items matched by a JQL query, each as its key, status name, summary, parent key, open blockers, whether it has children, update time, and the values of the named custom fields that it has, keyed by field id |
+| `findCustomFieldOperators(request, fieldId)`                                      | The JQL operators that Jira reports for a custom field, or `undefined` when the site lists no field with that id, which includes one hidden from the caller                                                                       |
 | `moveIssuesToBacklog(request, boardId, keys)`                                     | Work items off the board and into the backlog, in batches of 50                                                                                                                                                                   |
 | `readBoardColumnReport(request, configuration, spec)`                             | The board's columns, reporting coverage and order                                                                                                                                                                                 |
 | `buildVerificationReport(configuration, spec)`                                    | Nothing: It compares a configuration already read against the spec                                                                                                                                                                |
