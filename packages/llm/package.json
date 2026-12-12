@@ -44,13 +44,13 @@
     "prepublishOnly": "nmr build"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "4.0.115",
-    "@ai-sdk/google": "4.0.133",
-    "@ai-sdk/openai": "4.0.130",
-    "@ai-sdk/openai-compatible": "3.0.100",
+    "@ai-sdk/anthropic": "4.0.119",
+    "@ai-sdk/google": "4.0.138",
+    "@ai-sdk/openai": "4.0.133",
+    "@ai-sdk/openai-compatible": "3.0.104",
     "@standard-schema/spec": "1.1.0",
     "@williamthorsen/toolbelt.errors": "workspace:*",
-    "ai": "7.1.1"
+    "ai": "7.1.4"
   },
   "devDependencies": {
     "@ai-sdk/provider": "4.0.40",
