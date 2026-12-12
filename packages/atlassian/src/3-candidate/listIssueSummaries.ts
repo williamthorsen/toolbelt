@@ -1,5 +1,6 @@
 import { isRecord } from '@williamthorsen/toolbelt.objects';
 
+import { isCustomFieldId } from '../internal/isCustomFieldId.ts';
 import { listSearchMatches, SEARCH_PAGE_SIZE } from '../internal/listSearchMatches.ts';
 import { readEvery } from '../internal/readEvery.ts';
 import { readFilledStringField } from '../internal/readFilledStringField.ts';
@@ -7,8 +8,6 @@ import type { JiraRequest } from './createTokenTransport.ts';
 
 /** The id that Jira Cloud gives its built-in "Blocks" link type, which a rename of the type leaves unchanged. */
 const BUILT_IN_BLOCKS_LINK_TYPE_ID = '10000';
-
-const CUSTOM_FIELD_ID = /^customfield_\d+$/;
 
 const SEARCH_FIELDS = ['issuelinks', 'parent', 'status', 'subtasks', 'summary', 'updated'];
 
@@ -29,7 +28,7 @@ export async function listIssueSummaries<const F extends string = never>(
   const { blockingLinkTypeId = BUILT_IN_BLOCKS_LINK_TYPE_ID, customFields = [], jql, limit } = options;
   if (!Number.isSafeInteger(limit) || limit < 1)
     throw new RangeError(`A limit is a positive integer. Received ${limit}.`);
-  const invalidId = customFields.find((id) => !CUSTOM_FIELD_ID.test(id));
+  const invalidId = customFields.find((id) => !isCustomFieldId(id));
   if (invalidId !== undefined)
     throw new RangeError(`A custom field id is 'customfield_' followed by digits. Received '${invalidId}'.`);
 

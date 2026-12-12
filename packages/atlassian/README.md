@@ -130,6 +130,7 @@ A spec declares which statuses a Jira project should have and which board featur
   "projectKey": "PROJ",
   "site": "acme.atlassian.net",
   "email": "you@example.com",
+  "repoFieldId": "customfield_10042",
   "statuses": [
     { "name": "To Do", "category": "TODO" },
     { "name": "In Progress", "category": "IN_PROGRESS" },
@@ -143,6 +144,8 @@ A spec declares which statuses a Jira project should have and which board featur
 `statuses` is required and non-empty. Each entry needs a `name` and a `category` of `TODO`, `IN_PROGRESS`, or `DONE`. Its `aliases` are the live names that also resolve to it, which is how a status is renamed: The new name goes in `name` and the current one in `aliases`. Names match case-insensitively, since Jira reports one status under two casings across endpoints, and no name or alias may be claimed by two entries.
 
 `boardFeatures` maps a feature key to `ENABLED` or `DISABLED`. Jira also reports `COMING_SOON`, which a spec may not request. `projectKey`, `site`, and `email` are optional, and each is the last source in its resolution chain.
+
+`repoFieldId` is optional: It names the custom field that records a work item's repos, so that a consumer can pass it to `listIssueSummaries` in `customFields`. It takes the form `customfield_{digits}`, and the plan and the verification report ignore it.
 
 Jira locks some features, such as one belonging to a product that the site does not have. A write against a locked feature returns `200` and changes nothing, so a spec naming one is reported rather than written: The plan lists it under `lockedFeatures`, the verification report marks it `locked`, and the report's `matches` verdict leaves it out. Without that, the toggle would be re-planned on every run and the project would never match.
 

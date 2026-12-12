@@ -48,6 +48,25 @@ describe(parseProjectSpec, () => {
     );
   });
 
+  it('reads the optional repo field id', () => {
+    const spec = parseProjectSpec(JSON.stringify({ ...prototypeSpec, repoFieldId: 'customfield_10042' }));
+
+    expect(spec.repoFieldId).toBe('customfield_10042');
+  });
+
+  it('reports no repo field id when the spec has none', () => {
+    expect(parseProjectSpec(JSON.stringify(prototypeSpec)).repoFieldId).toBeUndefined();
+  });
+
+  it.each(['', 'customfield_', 'customfield_abc', '10042', ' customfield_10042', 10_042])(
+    'refuses a repo field id of %j',
+    (repoFieldId) => {
+      expect(() => parseProjectSpec(JSON.stringify({ ...prototypeSpec, repoFieldId }))).toThrow(
+        new ProjectSpecError('`repoFieldId` is a custom field id of the form `customfield_{digits}`.'),
+      );
+    },
+  );
+
   it('throws when the text is not JSON', () => {
     expect(() => parseProjectSpec('{ "statuses": [')).toThrow('A spec is JSON');
   });
