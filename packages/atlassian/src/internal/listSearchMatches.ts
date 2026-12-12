@@ -6,7 +6,7 @@ import { readEvery } from './readEvery.ts';
 import { readFilledStringField } from './readFilledStringField.ts';
 
 /** The most that the search returns in one page when fields beyond the key are requested, and so the size asked for. */
-const SEARCH_PAGE_SIZE = 100;
+export const SEARCH_PAGE_SIZE = 100;
 
 /**
  * Collects the work items matched by a JQL query, in the query's order, following the search's page token until
