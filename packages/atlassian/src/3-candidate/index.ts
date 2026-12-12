@@ -11,6 +11,7 @@ export {
   type JiraResponse,
   type TokenTransportOptions,
 } from './createTokenTransport.ts';
+export { findCustomFieldOperators } from './findCustomFieldOperators.ts';
 export { findJiraTokenSource, type JiraTokenSource } from './findJiraTokenSource.ts';
 export { JiraRefusalError } from './JiraRefusalError.ts';
 export { type JiraRejectionReason, JiraRequestError, type JiraRequestErrorOptions } from './JiraRequestError.ts';
