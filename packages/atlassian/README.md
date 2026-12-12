@@ -173,16 +173,16 @@ Because the workflow write replaces the graph wholesale, `buildWorkflowUpdatePay
 
 Each takes the transport as its first argument and constructs none of its own. A response outside 2xx throws `JiraRequestError`, and a 2xx response that a reader cannot read throws `JiraResponseError`; ["Errors"](#errors) lists the fields of both. Findings are returned rather than printed.
 
-| Function                                              | Reads or writes                                                                                                           |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `readProjectConfiguration(request, projectKey)`       | The project, board, issue types, workflow, and board features, as the `ProjectConfiguration` taken by the planner         |
-| `applyWorkflowUpdate(request, configuration, plan)`   | The reconciled graph, then the statuses back, correcting through the status API any that the workflow write did not apply |
-| `applyBoardFeatures(request, configuration, plan)`    | One call per board-feature toggle in the plan                                                                             |
-| `listIssueKeys(request, jql)`                         | Every work-item key matched by a JQL query, following the search's page token                                             |
-| `listIssueSummaries(request, { jql, limit })`         | Up to `limit` work items matched by a JQL query, each as its key, status name, and summary                                |
-| `moveIssuesToBacklog(request, boardId, keys)`         | Work items off the board and into the backlog, in batches of 50                                                           |
-| `readBoardColumnReport(request, configuration, spec)` | The board's columns, reporting coverage and order                                                                         |
-| `buildVerificationReport(configuration, spec)`        | Nothing: It compares a configuration already read against the spec                                                        |
+| Function                                                           | Reads or writes                                                                                                                                             |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `readProjectConfiguration(request, projectKey)`                    | The project, board, issue types, workflow, and board features, as the `ProjectConfiguration` taken by the planner                                           |
+| `applyWorkflowUpdate(request, configuration, plan)`                | The reconciled graph, then the statuses back, correcting through the status API any that the workflow write did not apply                                   |
+| `applyBoardFeatures(request, configuration, plan)`                 | One call per board-feature toggle in the plan                                                                                                               |
+| `listIssueKeys(request, jql)`                                      | Every work-item key matched by a JQL query, following the search's page token                                                                               |
+| `listIssueSummaries(request, { jql, limit, blockingLinkTypeId? })` | Up to `limit` work items matched by a JQL query, each as its key, status name, summary, parent key, open blockers, whether it has children, and update time |
+| `moveIssuesToBacklog(request, boardId, keys)`                      | Work items off the board and into the backlog, in batches of 50                                                                                             |
+| `readBoardColumnReport(request, configuration, spec)`              | The board's columns, reporting coverage and order                                                                                                           |
+| `buildVerificationReport(configuration, spec)`                     | Nothing: It compares a configuration already read against the spec                                                                                          |
 
 `requestOk` is exported too, for a call that this package does not wrap.
 
