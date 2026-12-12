@@ -8,28 +8,37 @@ import type { JiraRequest } from './createTokenTransport.ts';
 /** The id that Jira Cloud gives its built-in "Blocks" link type, which a rename of the type leaves unchanged. */
 const BUILT_IN_BLOCKS_LINK_TYPE_ID = '10000';
 
+const CUSTOM_FIELD_ID = /^customfield_\d+$/;
+
 const SEARCH_FIELDS = ['issuelinks', 'parent', 'status', 'subtasks', 'summary', 'updated'];
 
 /**
  * Collects up to `limit` work items matched by a JQL query, in the query's order, following the search's page
  * token until the limit is reached or the pages run out, then settles `hasChildren` through one `parent in (...)`
- * search per page of matches. `limit` is a positive integer. The caller composes the query: Nothing here quotes a
- * value into it.
+ * search per page of matches. `limit` is a positive integer, and each of `customFields` is a custom field id of
+ * the form `customfield_{digits}`. The caller composes the query: Nothing here quotes a value into it.
  *
  * @category Jira
  * @experimental
  * @stage candidate
  */
-export async function listIssueSummaries(request: JiraRequest, options: IssueSummaryQuery): Promise<IssueSummary[]> {
-  const { blockingLinkTypeId = BUILT_IN_BLOCKS_LINK_TYPE_ID, jql, limit } = options;
+export async function listIssueSummaries<const F extends string = never>(
+  request: JiraRequest,
+  options: IssueSummaryQuery<F>,
+): Promise<Array<IssueSummary<F>>> {
+  const { blockingLinkTypeId = BUILT_IN_BLOCKS_LINK_TYPE_ID, customFields = [], jql, limit } = options;
   if (!Number.isSafeInteger(limit) || limit < 1)
     throw new RangeError(`A limit is a positive integer. Received ${limit}.`);
+  const invalidId = customFields.find((id) => !CUSTOM_FIELD_ID.test(id));
+  if (invalidId !== undefined)
+    throw new RangeError(`A custom field id is 'customfield_' followed by digits. Received '${invalidId}'.`);
 
+  const customFieldIds = [...new Set(customFields)];
   const matches = await listSearchMatches(request, {
-    fields: SEARCH_FIELDS,
+    fields: [...SEARCH_FIELDS, ...customFieldIds],
     jql,
     limit,
-    readIssue: (issue) => readSearchedSummary(issue, blockingLinkTypeId),
+    readIssue: (issue) => readSearchedSummary(issue, blockingLinkTypeId, customFieldIds),
   });
   const parents = await listParentKeys(request, matches);
 
@@ -39,10 +48,15 @@ export async function listIssueSummaries(request: JiraRequest, options: IssueSum
   }));
 }
 
-/** One work item as a listing shows it. */
-export interface IssueSummary {
+/** One work item as a listing shows it, with the values of the custom fields `F` that the query names. */
+export interface IssueSummary<F extends string = never> {
   /** The keys of the work items that block this one and are outside the Done status category, each once. */
   readonly blockers: readonly string[];
+  /**
+   * The value of each named custom field that the work item has, as Jira returns it. A field that Jira omits or
+   * returns as `null` is absent, and so is an id that the site does not define.
+   */
+  readonly customFields: Readonly<Partial<Record<F, unknown>>>;
   /** Whether the work item has a sub-task or is the parent of any other work item. */
   readonly hasChildren: boolean;
   readonly key: string;
@@ -55,18 +69,20 @@ export interface IssueSummary {
   readonly updated: string;
 }
 
-export interface IssueSummaryQuery {
+export interface IssueSummaryQuery<F extends string = never> {
   /**
    * The id of the link type whose inward links name a work item's blockers. It defaults to the id of Jira Cloud's
    * built-in "Blocks" type, so that a renamed type still yields blockers.
    */
   readonly blockingLinkTypeId?: string;
+  /** The ids of the custom fields whose values each summary contains, such as `customfield_10042`. */
+  readonly customFields?: readonly F[];
   readonly jql: string;
   readonly limit: number;
 }
 
 /** A summary as one search result yields it, before the children search settles `hasChildren`. */
-interface SearchedSummary extends Omit<IssueSummary, 'hasChildren'> {
+interface SearchedSummary<F extends string> extends Omit<IssueSummary<F>, 'hasChildren'> {
   readonly hasSubtasks: boolean;
 }
 
@@ -77,7 +93,10 @@ interface SearchedSummary extends Omit<IssueSummary, 'hasChildren'> {
  * `parent in (...)` search per page of matches. Each search follows its own pages, since a cap on it would count
  * the children of every parent in the chunk together.
  */
-async function listParentKeys(request: JiraRequest, matches: readonly SearchedSummary[]): Promise<Set<string>> {
+async function listParentKeys(
+  request: JiraRequest,
+  matches: ReadonlyArray<SearchedSummary<string>>,
+): Promise<Set<string>> {
   const candidates = matches.filter((match) => !match.hasSubtasks).map((match) => match.key);
   const parents = new Set<string>();
 
@@ -121,6 +140,19 @@ function readBlockers(issuelinks: unknown, blockingLinkTypeId: string): string[]
   return [...new Set(keys.filter((key) => key !== null))];
 }
 
+/** Reads the named custom fields that the work item has, leaving out a field that is missing or `null`. */
+function readCustomFields<F extends string>(
+  fields: Readonly<Record<string, unknown>>,
+  ids: readonly F[],
+): Partial<Record<F, unknown>> {
+  const values: Partial<Record<F, unknown>> = {};
+  for (const id of ids) {
+    const value = fields[id];
+    if (value !== undefined && value !== null) values[id] = value;
+  }
+  return values;
+}
+
 /** Narrows one result of the children search to its parent's key. */
 function readParentKey(issue: unknown): string | undefined {
   const fields = isRecord(issue) ? issue['fields'] : undefined;
@@ -131,7 +163,11 @@ function readParentKey(issue: unknown): string | undefined {
  * Narrows one search result to its summary, returning `undefined` when any field is unreadable. An absent link or
  * sub-task list reads as empty and an absent parent as none.
  */
-function readSearchedSummary(issue: unknown, blockingLinkTypeId: string): SearchedSummary | undefined {
+function readSearchedSummary<F extends string>(
+  issue: unknown,
+  blockingLinkTypeId: string,
+  customFieldIds: readonly F[],
+): SearchedSummary<F> | undefined {
   if (!isRecord(issue)) return undefined;
 
   const { fields, key } = issue;
@@ -148,6 +184,7 @@ function readSearchedSummary(issue: unknown, blockingLinkTypeId: string): Search
 
   return {
     blockers,
+    customFields: readCustomFields(fields, customFieldIds),
     hasSubtasks: subtasks !== undefined && subtasks.length > 0,
     key,
     ...(parentKey !== null && { parent: parentKey }),
