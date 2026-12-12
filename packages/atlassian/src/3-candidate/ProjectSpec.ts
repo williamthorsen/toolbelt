@@ -12,6 +12,8 @@ export interface ProjectSpec {
   readonly email?: string | undefined;
   /** The last source in the project-key resolution chain. */
   readonly projectKey?: string | undefined;
+  /** The id of the custom field that names a work item's repos, of the form `customfield_{digits}`. */
+  readonly repoFieldId?: string | undefined;
   /** The last source in the site resolution chain. */
   readonly site?: string | undefined;
   readonly statuses: readonly SpecStatus[];

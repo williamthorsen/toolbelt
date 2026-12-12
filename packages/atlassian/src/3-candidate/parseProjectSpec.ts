@@ -1,6 +1,7 @@
 import { describeError } from '@williamthorsen/toolbelt.errors';
 import { isRecord } from '@williamthorsen/toolbelt.objects';
 
+import { isCustomFieldId } from '../internal/isCustomFieldId.ts';
 import { normalizeStatusName } from '../internal/normalizeStatusName.ts';
 import type { BoardFeatureRequest, ProjectSpec, SpecStatus, StatusCategory } from './ProjectSpec.ts';
 import { ProjectSpecError } from './ProjectSpecError.ts';
@@ -26,6 +27,7 @@ export function parseProjectSpec(text: string): ProjectSpec {
     boardFeatures: readBoardFeatures(document['boardFeatures']),
     email: readOptionalString(document['email'], 'email'),
     projectKey: readOptionalString(document['projectKey'], 'projectKey'),
+    repoFieldId: readRepoFieldId(document['repoFieldId']),
     site: readOptionalString(document['site'], 'site'),
     statuses: readStatuses(document['statuses']),
   };
@@ -90,6 +92,16 @@ function readBoardFeatures(value: unknown): Readonly<Record<string, BoardFeature
 function readOptionalString(value: unknown, key: string): string | undefined {
   if (value === undefined) return undefined;
   if (typeof value !== 'string' || value.trim() === '') throw new ProjectSpecError(`\`${key}\` is a non-empty string.`);
+
+  return value;
+}
+
+/** Reads the optional id of the custom field that names a work item's repos, refusing one of another form. */
+function readRepoFieldId(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !isCustomFieldId(value)) {
+    throw new ProjectSpecError('`repoFieldId` is a custom field id of the form `customfield_{digits}`.');
+  }
 
   return value;
 }
