@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.11.0 — 2026-12-13
+
+### 🎉 Features
+
+- Adds an optional `repoFieldId` key to the project spec, the id of the custom field that records a work item's repos, which `parseProjectSpec` returns and refuses with a `ProjectSpecError` unless it has the form `customfield_{digits}`. (#814)
+- Adds `findCustomFieldOperators(request, fieldId)` to `@williamthorsen/toolbelt.atlassian/candidate`, which returns the JQL operators that Jira reports for a custom field such as `customfield_10042`, or `undefined` when the site's JQL reference data does not list the field, as it does not for a field hidden from the caller. (#815)
+
 ## 0.10.0 — 2026-12-12
 
 ### 🎉 Features
