@@ -12,6 +12,17 @@ Requires Node.js 24 or later.
 
 `delay` is release tier, imported from the package root. `debounce` and `flushMicrotasks` are candidate tier: imported from `@williamthorsen/toolbelt.async/candidate` rather than the package root, and subject to change.
 
+## Debounce
+
+```ts
+import { debounce } from '@williamthorsen/toolbelt.async/candidate';
+
+const saveWidth = debounce((width: number) => localStorage.setItem('paneWidth', String(width)), 250);
+addEventListener('pagehide', () => saveWidth.flush());
+```
+
+The callback runs once the calls stop: 250ms after the latest call, with that call's arguments. `noInitialDelay` runs the first call of a burst at once instead, and `maxWaitMs` caps how long a continuous burst can defer the callback. `flush()` runs a pending call at once, as the page-hide handler above does so that the last width is saved, and `cancel()` drops it. The doc comment on `debounce` states the full timing.
+
 ## Adoption checks
 
 The package includes a ReadyUp kit, so a project that installs it can ask how far its adoption got:
