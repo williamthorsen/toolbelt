@@ -39,7 +39,7 @@ describe(addDays, () => {
     expect(() => addDays(dayKey, 1)).toThrow(RangeError);
   });
 
-  it.each([1.5, Number.NaN, Number.POSITIVE_INFINITY, 2 ** 53])('rejects the count %d', (count) => {
+  it.each([1.5, NaN, Infinity, 2 ** 53])('rejects the count %d', (count) => {
     expect(() => addDays('2026-12-13', count)).toThrow(RangeError);
   });
 

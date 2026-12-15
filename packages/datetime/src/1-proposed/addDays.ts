@@ -17,12 +17,11 @@ const MAX_YEAR = 9999;
  * result falls outside the years 0000 to 9999, which a `YYYY-MM-DD` day cannot express.
  */
 export function addDays(dayKey: string, count: number): string {
-  const start = parseDay(dayKey, 'dayKey');
   if (!Number.isSafeInteger(count)) {
     throw new RangeError(`count must be a safe integer, but was ${count}.`);
   }
 
-  const { year, month, day } = buildCalendarDay(countEpochDays(start) + count);
+  const { year, month, day } = buildCalendarDay(countEpochDays(parseDay(dayKey, 'dayKey')) + count);
   if (year < 0 || year > MAX_YEAR) {
     throw new RangeError(`Adding ${count} days to ${dayKey} leaves the years 0000 to 9999.`);
   }
