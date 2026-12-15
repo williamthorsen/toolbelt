@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.12.0 — 2026-12-15
+
+### 🎉 Features
+
+- Adds `toError` to `@williamthorsen/toolbelt.errors/candidate`, which returns an `Error` unchanged, including one from another realm (a worker, an iframe, or a `vm` context), and wraps any other value in an `Error` whose message is `describeError(value)` and whose `cause` is the original value. (#823)
+- Changes `describeError` to describe a value that `String` cannot convert, such as a null-prototype object or one whose `toString` throws, by its object tag (`[object Object]`), and keeps `[unstringifiable value]` for a value whose tag cannot be read either. (#823)
+- Changes the `no-error-coercion` check of the package's ReadyUp adoption kit to recommend `toError` in place of a hand-rolled coercion, rather than report that the package does not publish a coercer. (#823)
+
 ## 0.11.4 — 2026-11-19
 
 ### ♻️ Refactoring

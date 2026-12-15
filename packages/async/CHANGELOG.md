@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 4.2.0 — 2026-12-15
+
+### 🎉 Features
+
+- Adds `createTaskQueue` to `@williamthorsen/toolbelt.async/candidate`, which returns a `TaskQueue` whose `enqueue` runs each task after every earlier task has settled and whose `idle()` resolves, without ever rejecting, once the tasks added so far have settled. (#824)
+
 ## 4.1.0 — 2026-12-15
 
 ### 🎉 Features

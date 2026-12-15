@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.10.1 — 2026-12-15
+
+### 📦 Dependencies
+
+- Bumped `@williamthorsen/toolbelt.filesystem` to 0.12.1
+
 ## 0.10.0 — 2026-11-19
 
 ### 🎉 Features

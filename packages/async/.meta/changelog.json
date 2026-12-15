@@ -1,5 +1,22 @@
 [
   {
+    "version": "4.2.0",
+    "date": "2026-12-15",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds `createTaskQueue` to `@williamthorsen/toolbelt.async/candidate`, which returns a `TaskQueue` whose `enqueue` runs each task after every earlier task has settled and whose `idle()` resolves, without ever rejecting, once the tasks added so far have settled. (#824)",
+            "hash": "31b0e97990b18bee3e5357123bedf507c79a841e",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "4.1.0",
     "date": "2026-12-15",
     "sections": [

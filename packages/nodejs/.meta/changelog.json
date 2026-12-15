@@ -1,5 +1,20 @@
 [
   {
+    "version": "4.2.6",
+    "date": "2026-12-15",
+    "sections": [
+      {
+        "title": "📦 Dependencies",
+        "audience": "dev",
+        "items": [
+          { "description": "Bumped `@williamthorsen/toolbelt.errors` to 0.12.0" },
+          { "description": "Bumped `@williamthorsen/toolbelt.filesystem` to 0.12.1" },
+          { "description": "Bumped `@williamthorsen/toolbelt.packaging` to 0.10.1" }
+        ]
+      }
+    ]
+  },
+  {
     "version": "4.2.5",
     "date": "2026-11-19",
     "sections": [

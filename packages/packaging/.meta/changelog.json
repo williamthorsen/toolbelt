@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.10.1",
+    "date": "2026-12-15",
+    "sections": [
+      {
+        "title": "📦 Dependencies",
+        "audience": "dev",
+        "items": [{ "description": "Bumped `@williamthorsen/toolbelt.filesystem` to 0.12.1" }]
+      }
+    ]
+  },
+  {
     "version": "0.10.0",
     "date": "2026-11-19",
     "sections": [
