@@ -6,7 +6,7 @@ describe(createTaskQueue, () => {
   it('runs tasks one at a time, in the order in which they were added', async () => {
     const queue = createTaskQueue();
     const events: string[] = [];
-    const first = Promise.withResolvers<void>();
+    const first = Promise.withResolvers<undefined>();
 
     void queue.enqueue(async () => {
       events.push('first:start');
@@ -20,7 +20,7 @@ describe(createTaskQueue, () => {
 
     expect(events).toStrictEqual(['first:start']);
 
-    first.resolve();
+    first.resolve(undefined);
     await queue.idle();
 
     expect(events).toStrictEqual(['first:start', 'first:end', 'second']);
@@ -30,7 +30,7 @@ describe(createTaskQueue, () => {
     const queue = createTaskQueue();
 
     await expect(queue.enqueue(() => 'sync')).resolves.toBe('sync');
-    await expect(queue.enqueue(async () => 'async')).resolves.toBe('async');
+    await expect(queue.enqueue(() => Promise.resolve('async'))).resolves.toBe('async');
   });
 
   it('does not start a task before enqueue returns, even on an empty queue', async () => {
@@ -52,9 +52,7 @@ describe(createTaskQueue, () => {
     const queue = createTaskQueue();
     const error = new Error('rejected');
 
-    const failed = queue.enqueue(async () => {
-      throw error;
-    });
+    const failed = queue.enqueue(() => Promise.reject(error));
     const next = queue.enqueue(() => 'next');
 
     await expect(failed).rejects.toBe(error);
@@ -81,24 +79,26 @@ describe(createTaskQueue, () => {
 
     it('resolves once every earlier task has settled, without rejecting when one failed', async () => {
       const queue = createTaskQueue();
-      const settled: string[] = [];
+      const events: string[] = [];
 
-      queue
-        .enqueue(async () => {
-          throw new Error('rejected');
-        })
-        .catch(() => settled.push('failed'));
+      const failed = queue.enqueue(() => {
+        events.push('failed');
+        throw new Error('rejected');
+      });
+      // Handle the rejection at once, so that awaiting idle() first does not leave it unhandled.
+      void Promise.allSettled([failed]);
       void queue.enqueue(() => {
-        settled.push('succeeded');
+        events.push('succeeded');
       });
 
       await expect(queue.idle()).resolves.toBeUndefined();
-      expect(settled).toStrictEqual(['failed', 'succeeded']);
+      expect(events).toStrictEqual(['failed', 'succeeded']);
+      await expect(failed).rejects.toThrow('rejected');
     });
 
     it('does not wait for a task added after the call', async () => {
       const queue = createTaskQueue();
-      const later = Promise.withResolvers<void>();
+      const later = Promise.withResolvers<undefined>();
       void queue.enqueue(() => undefined);
 
       const idle = queue.idle();
@@ -106,7 +106,7 @@ describe(createTaskQueue, () => {
 
       await expect(idle).resolves.toBeUndefined();
 
-      later.resolve();
+      later.resolve(undefined);
       await queue.idle();
     });
   });

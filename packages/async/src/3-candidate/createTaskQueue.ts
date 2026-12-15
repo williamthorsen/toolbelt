@@ -23,8 +23,8 @@ export function createTaskQueue(): TaskQueue {
 
   return {
     enqueue<T>(task: () => T | PromiseLike<T>): Promise<T> {
-      const result = tail.then(() => task());
-      tail = result.then(ignore, ignore);
+      const result = runAfter(tail, task);
+      tail = settle(result);
       return result;
     },
     idle(): Promise<void> {
@@ -42,6 +42,18 @@ export interface TaskQueue {
 }
 
 // region | Helpers
-/** Does nothing, so that the queue's tail settles whether a task succeeds or fails. */
-function ignore(): void {}
+/** Runs `task` once `previous` has settled, turning a synchronous throw into a rejection. */
+async function runAfter<T>(previous: Promise<void>, task: () => T | PromiseLike<T>): Promise<T> {
+  await previous;
+  return task();
+}
+
+/** Resolves once `promise` settles, whether it fulfills or rejects. */
+async function settle(promise: Promise<unknown>): Promise<void> {
+  try {
+    await promise;
+  } catch {
+    // A failed task rejects its own caller's promise and does not stop the queue.
+  }
+}
 // endregion | Helpers
