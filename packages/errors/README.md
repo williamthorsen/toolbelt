@@ -2,7 +2,7 @@
 
 # @williamthorsen/toolbelt.errors
 
-Utilities for working with errors: describing what was thrown, and adding context to it.
+Utilities for working with errors: describing what was thrown, converting it to an `Error`, and adding context to it.
 
 <!-- section:release-notes --><!-- /section:release-notes -->
 
@@ -16,7 +16,7 @@ pnpm add @williamthorsen/toolbelt.errors
 
 No export depends on a `node:` builtin or any other host API, so every export runs under Node.js 24 or later, Bun, Deno, browsers, and edge runtimes alike.
 
-`describeError` and `isError` are release tier, imported from the package root. `chainError`, `assertIsError`, and `isMissingPathError` are candidate tier: imported from `@williamthorsen/toolbelt.errors/candidate` rather than the package root, and subject to change.
+`describeError` and `isError` are release tier, imported from the package root. `chainError`, `assertIsError`, `isMissingPathError`, and `toError` are candidate tier: imported from `@williamthorsen/toolbelt.errors/candidate` rather than the package root, and subject to change.
 
 ## `describeError`
 
@@ -68,6 +68,30 @@ try {
 `chainError` attaches the cause whatever its type, which makes the chain inspectable rather than merely readable: A handler further up can examine what was actually thrown instead of parsing the text describing it.
 
 When the runtime implements `Error.captureStackTrace` (Node.js, Deno, Bun, and Chromium), this function's own frame is dropped from the stack, leaving the throwing call site on top. Elsewhere the stack is unmodified.
+
+## `toError`
+
+```ts
+toError(value: unknown): Error;
+```
+
+Returns an `Error` unchanged, and wraps any other value in an `Error` whose message is `describeError(value)`. A `catch` binding is `unknown`, while a rejected promise or an `error` field usually needs an `Error`.
+
+```ts
+import { toError } from '@williamthorsen/toolbelt.errors/candidate';
+
+try {
+  await readConfig();
+} catch (error) {
+  setState({ error: toError(error) });
+}
+```
+
+`toError` differs from the hand-rolled `value instanceof Error ? value : new Error(String(value))` in three ways:
+
+- It returns an `Error` from another realm (a worker, an iframe, or a `vm` context) unchanged, where `instanceof Error` reports false and the hand-rolled version wraps it.
+- The wrapper's `cause` is the original value, so a handler further up can still inspect what was actually thrown.
+- It never throws. A value that `String` cannot convert gets the message that `describeError` gives it.
 
 ## `isError` and `assertIsError`
 
