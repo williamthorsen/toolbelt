@@ -143,4 +143,30 @@ describe(debounce, () => {
       expect(timeoutMs).toBeGreaterThanOrEqual(0);
     }
   });
+
+  it('runs a pending call at once with its latest arguments if flush() is called', () => {
+    debouncedFn = debounce(fn, 1000);
+    debouncedFn(1);
+    debouncedFn(2);
+
+    debouncedFn.flush();
+
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(fn).toHaveBeenCalledWith(2);
+
+    vi.runAllTimers();
+    expect(fn).toHaveBeenCalledTimes(1);
+  });
+
+  it('does nothing if flush() is called with nothing pending', () => {
+    debouncedFn = debounce(fn, 1000);
+
+    debouncedFn.flush();
+    expect(fn).not.toHaveBeenCalled();
+
+    debouncedFn(1);
+    debouncedFn.cancel();
+    debouncedFn.flush();
+    expect(fn).not.toHaveBeenCalled();
+  });
 });

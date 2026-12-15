@@ -19,7 +19,8 @@ interface DebounceOptions {
  * run yet, so a continuous burst runs the callback at least once every `maxWaitMs`. Without it, a
  * continuous burst defers the callback until the calls stop.
  *
- * `cancel()` drops a pending call without running it.
+ * `flush()` runs a pending call at once with its latest arguments, and does nothing when no call is
+ * pending. `cancel()` drops a pending call without running it.
  *
  * @category Async
  * @experimental
@@ -76,10 +77,12 @@ export function debounce<T extends Callback>(
       clearPending();
       lastCallAt = undefined;
     },
+    flush: runPending,
   });
 }
 
 export interface DebouncedFunction<T extends Callback> {
   (...args: Parameters<T>): void;
   cancel(): void;
+  flush(): void;
 }
