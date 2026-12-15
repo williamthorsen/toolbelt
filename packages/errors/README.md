@@ -93,6 +93,8 @@ try {
 - The wrapper's `cause` is the original value, so a handler further up can still inspect what was actually thrown.
 - It never throws. A value that `String` cannot convert gets the message that `describeError` gives it.
 
+When the runtime implements `Error.captureStackTrace` (Node.js, Deno, Bun, and Chromium), this function's own frame is dropped from the stack, leaving the throwing call site on top. Elsewhere the stack is unmodified.
+
 ## `isError` and `assertIsError`
 
 ```ts
