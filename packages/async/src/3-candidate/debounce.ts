@@ -9,55 +9,80 @@ interface DebounceOptions {
 }
 
 /**
- * Returns a function whose execution is delayed until after the wait time has elapsed since its last invocation.
- * Optionally, the function can be invoked immediately on the leading edge instead of the trailing edge.
+ * Returns a function that runs `callback` once calls stop: `delayMs` after the latest call, with
+ * that call's arguments.
+ *
+ * With `noInitialDelay`, the first call of a burst runs at once, and a trailing call runs only if
+ * further calls follow it. A burst ends once `delayMs` passes without a call.
+ *
+ * With `maxWaitMs`, a pending call runs no later than `maxWaitMs` after the first call that has not
+ * run yet, so a continuous burst runs the callback at least once every `maxWaitMs`. Without it, a
+ * continuous burst defers the callback until the calls stop.
+ *
+ * `flush()` runs a pending call at once with its latest arguments, and does nothing when no call is
+ * pending. `cancel()` drops a pending call without running it.
  *
  * @category Async
  * @experimental
  * @stage candidate
- * @param callback - The function to debounce.
- * @param delayMs - The number of milliseconds to delay.
- * @param noInitialDelay - If `true`, trigger the callback on the leading edge instead of the trailing edge.
- * @param maxWaitMs - The maximum time to wait before invoking the callback.
- * @returns A new debounced function.
  */
 export function debounce<T extends Callback>(
   callback: T,
   delayMs: number,
-  { noInitialDelay = false, maxWaitMs = delayMs }: DebounceOptions = {},
+  { noInitialDelay = false, maxWaitMs }: DebounceOptions = {},
 ): DebouncedFunction<T> {
-  let lastCalledAt: number | undefined;
-  let timeoutId: TimeoutId;
+  let lastCallAt: number | undefined;
+  let pendingArgs: Parameters<T> | undefined;
+  let pendingSince: number | undefined;
+  let timeoutId: TimeoutId | undefined;
 
   /** Schedules the callback with the latest arguments, replacing any pending invocation. */
   function debouncedFunction(...args: Parameters<T>): void {
     const now = Date.now();
+    const isBurstStart = lastCallAt === undefined || now - lastCallAt >= delayMs;
+    lastCallAt = now;
 
-    if (noInitialDelay && lastCalledAt === undefined) {
+    if (noInitialDelay && isBurstStart && pendingArgs === undefined) {
       callback(...args);
-      lastCalledAt = now;
       return;
     }
 
-    lastCalledAt ??= now;
+    pendingArgs = args;
+    pendingSince ??= now;
     clearTimeout(timeoutId);
 
-    const timeSinceLastCall = now - lastCalledAt;
-    timeoutId = setTimeout(() => {
-      callback(...args);
-      lastCalledAt = now;
-    }, maxWaitMs - timeSinceLastCall);
+    const untilCapMs = maxWaitMs === undefined ? Infinity : pendingSince + maxWaitMs - now;
+    timeoutId = setTimeout(runPending, Math.max(0, Math.min(delayMs, untilCapMs)));
   }
 
-  debouncedFunction.cancel = () => {
-    clearTimeout(timeoutId);
-    lastCalledAt = undefined;
-  };
+  /** Runs the pending call, if any, after clearing the pending state so that the callback can schedule a new one. */
+  function runPending(): void {
+    const args = pendingArgs;
+    clearPending();
+    if (args !== undefined) {
+      callback(...args);
+    }
+  }
 
-  return debouncedFunction;
+  /** Clears the timer and the pending call. */
+  function clearPending(): void {
+    clearTimeout(timeoutId);
+    timeoutId = undefined;
+    pendingArgs = undefined;
+    pendingSince = undefined;
+  }
+
+  return Object.assign(debouncedFunction, {
+    cancel(): void {
+      clearPending();
+      lastCallAt = undefined;
+    },
+    flush: runPending,
+  });
 }
 
 export interface DebouncedFunction<T extends Callback> {
   (...args: Parameters<T>): void;
   cancel(): void;
+  flush(): void;
 }
