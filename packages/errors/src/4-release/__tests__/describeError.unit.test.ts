@@ -48,11 +48,11 @@ describe(describeError, () => {
     expect(describeError(error)).toBe('Error: [object Object]');
   });
 
-  it('describes a null-prototype object, which cannot be coerced to a primitive', () => {
-    expect(describeError(Object.create(null))).toBe('[unstringifiable value]');
+  it('describes a null-prototype object, which cannot be coerced to a primitive, by its object tag', () => {
+    expect(describeError(Object.create(null))).toBe('[object Object]');
   });
 
-  it('describes an Error whose message accessor throws', () => {
+  it('describes an Error whose message accessor throws by its object tag', () => {
     /** An `Error` whose `message` accessor throws. */
     class LazyError extends Error {
       override get message(): string {
@@ -60,15 +60,28 @@ describe(describeError, () => {
       }
     }
 
-    expect(describeError(new LazyError())).toBe('[unstringifiable value]');
+    expect(describeError(new LazyError())).toBe('[object Error]');
   });
 
-  it('describes a value whose toString throws', () => {
+  it('describes a value whose toString throws by its object tag', () => {
     const hostile = {
       toString(): string {
         throw new Error('boom');
       },
     };
+
+    expect(describeError(hostile)).toBe('[object Object]');
+  });
+
+  it('describes a value whose object tag cannot be read as unstringifiable', () => {
+    const hostile = new Proxy(
+      {},
+      {
+        get(): never {
+          throw new Error('trap failed');
+        },
+      },
+    );
 
     expect(describeError(hostile)).toBe('[unstringifiable value]');
   });

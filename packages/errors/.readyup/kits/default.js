@@ -220,7 +220,8 @@ var ADOPTED_EXPORTS = [
   "chainError",
   "describeError",
   "isError",
-  "isMissingPathError"
+  "isMissingPathError",
+  "toError"
 ];
 
 // src/readiness/classifySite.ts
@@ -493,7 +494,7 @@ var default_default = defineAdoptionKit({
       id: "no-error-coercion",
       kinds: ["coerce"],
       severity: "recommend",
-      fix: `${PACKAGE_NAME} publishes no coercer, so this reports an unmet need rather than a substitution. Raise it at ${README_URL} if the sites above are worth one.`
+      fix: `Replace each expression named above with toError, imported from ${PACKAGE_NAME}/candidate. It recognizes an Error crossing a realm boundary, which a bare instanceof test wraps as though it were not one.`
     },
     {
       name: "No source defines its own missing-path predicate",

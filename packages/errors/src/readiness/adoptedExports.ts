@@ -9,4 +9,5 @@ export const ADOPTED_EXPORTS: readonly string[] = [
   'describeError',
   'isError',
   'isMissingPathError',
+  'toError',
 ];
