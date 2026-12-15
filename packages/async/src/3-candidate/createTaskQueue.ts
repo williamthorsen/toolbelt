@@ -10,8 +10,8 @@
  *
  * @example
  * const queue = createTaskQueue();
- * void queue.enqueue(() => saveDraft(draft));
- * void queue.enqueue(() => publishDraft(draft.id));
+ * queue.enqueue(() => saveDraft(draft)).catch(console.error);
+ * queue.enqueue(() => publishDraft(draft.id)).catch(console.error);
  * await queue.idle();
  *
  * @category Async

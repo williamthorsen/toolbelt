@@ -29,8 +29,8 @@ The callback runs once the calls stop: 250ms after the latest call, with that ca
 import { createTaskQueue } from '@williamthorsen/toolbelt.async/candidate';
 
 const queue = createTaskQueue();
-void queue.enqueue(() => saveSettings(settings));
-void queue.enqueue(() => syncSettings());
+queue.enqueue(() => saveSettings(settings)).catch(console.error);
+queue.enqueue(() => syncSettings()).catch(console.error);
 await queue.idle();
 ```
 
