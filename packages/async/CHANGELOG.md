@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 4.1.0 — 2026-12-15
+
+### 🎉 Features
+
+- Adds a `flush()` method to the function returned by `debounce`, which runs a pending call at once with its latest arguments and does nothing when no call is pending. (#818)
+
+### 🐛 Bug fixes
+
+- Fixes the issue that `debounce` ran the callback about once per `delayMs` during continuous calls, as a throttle does, rather than once, `delayMs` after the latest call and with that call's arguments, and the issue that `noInitialDelay` ran only the first call ever at once rather than the first call of each burst; `maxWaitMs` no longer defaults to `delayMs`. (#818)
+
 ## 4.0.0 — 2026-11-19
 
 ### 🎉 Features

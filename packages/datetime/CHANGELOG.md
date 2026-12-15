@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 5.3.0 — 2026-12-15
+
+### 🎉 Features
+
+- Adds `countDaysSinceEpoch`, which returns the signed number of days from 1970-01-01 to a `YYYY-MM-DD` day, and `addDays`, which returns the `YYYY-MM-DD` day a given number of days after or before another, to the `/proposed` tier of `@williamthorsen/toolbelt.datetime`; both ignore time zones and throw a `RangeError` on an impossible date, such as `2025-02-30`, rather than roll it over. (#819)
+
 ## 5.2.0 — 2026-11-29
 
 ### 🎉 Features

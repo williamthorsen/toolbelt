@@ -1,5 +1,22 @@
 [
   {
+    "version": "5.3.0",
+    "date": "2026-12-15",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds `countDaysSinceEpoch`, which returns the signed number of days from 1970-01-01 to a `YYYY-MM-DD` day, and `addDays`, which returns the `YYYY-MM-DD` day a given number of days after or before another, to the `/proposed` tier of `@williamthorsen/toolbelt.datetime`; both ignore time zones and throw a `RangeError` on an impossible date, such as `2025-02-30`, rather than roll it over. (#819)",
+            "hash": "e65fb238806cb58e6368781b0d93a7b886114087",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "5.2.0",
     "date": "2026-11-29",
     "sections": [
