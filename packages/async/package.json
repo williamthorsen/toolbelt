@@ -8,6 +8,7 @@
     "delay",
     "esm",
     "promise",
+    "queue",
     "toolbelt",
     "typescript",
     "utilities"
