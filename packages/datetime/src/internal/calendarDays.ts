@@ -64,7 +64,7 @@ export function countEpochDays({ year, month, day }: CalendarDay): number {
 
 /**
  * Parses a `YYYY-MM-DD` day, throwing a `RangeError` that names the argument `name` for a string of another form or one
- * that names a date the calendar lacks.
+ * that names a date that the calendar lacks.
  *
  * @internal
  */
