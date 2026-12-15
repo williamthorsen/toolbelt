@@ -3,4 +3,4 @@
  *
  * @internal
  */
-export const ADOPTED_EXPORTS: readonly string[] = ['debounce', 'delay', 'flushMicrotasks'];
+export const ADOPTED_EXPORTS: readonly string[] = ['createTaskQueue', 'debounce', 'delay', 'flushMicrotasks'];

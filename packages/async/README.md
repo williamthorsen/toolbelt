@@ -10,7 +10,7 @@ Async utilities.
 
 Requires Node.js 24 or later.
 
-`delay` is release tier, imported from the package root. `debounce` and `flushMicrotasks` are candidate tier: imported from `@williamthorsen/toolbelt.async/candidate` rather than the package root, and subject to change.
+`delay` is release tier, imported from the package root. `createTaskQueue`, `debounce`, and `flushMicrotasks` are candidate tier: imported from `@williamthorsen/toolbelt.async/candidate` rather than the package root, and subject to change.
 
 ## Debounce
 
@@ -22,6 +22,19 @@ addEventListener('pagehide', () => saveWidth.flush());
 ```
 
 The callback runs once the calls stop: 250ms after the latest call, with that call's arguments. `noInitialDelay` runs the first call of a burst at once instead, and `maxWaitMs` caps how long a continuous burst can defer the callback. `flush()` runs a pending call at once, as the page-hide handler above does so that the last width is saved, and `cancel()` drops it. The doc comment on `debounce` states the full timing.
+
+## Task queue
+
+```ts
+import { createTaskQueue } from '@williamthorsen/toolbelt.async/candidate';
+
+const queue = createTaskQueue();
+queue.enqueue(() => saveSettings(settings)).catch(console.error);
+queue.enqueue(() => syncSettings()).catch(console.error);
+await queue.idle();
+```
+
+Tasks run one at a time, in the order in which they were added, so that changes made from several entry points cannot interleave. Each task starts after `enqueue` returns, even on an empty queue. A task that fails rejects only its own `enqueue` promise, and the tasks after it still run. `idle()` resolves once every task added before the call has settled, and it never rejects, so it is safe to await before reading the state that the tasks change. The doc comment on `createTaskQueue` states the full behavior.
 
 ## Adoption checks
 

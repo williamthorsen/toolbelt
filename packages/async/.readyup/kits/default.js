@@ -211,7 +211,7 @@ function findBlockStart(text, listEnd) {
 import { blankNonCode as blankNonCode2, getLineAtOffset } from "readyup/check-utils";
 
 // src/readiness/adoptedExports.ts
-var ADOPTED_EXPORTS = ["debounce", "delay", "flushMicrotasks"];
+var ADOPTED_EXPORTS = ["createTaskQueue", "debounce", "delay", "flushMicrotasks"];
 
 // src/readiness/readExecutor.ts
 var IDENTIFIER = /^[\w$]+$/;
