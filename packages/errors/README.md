@@ -42,7 +42,7 @@ try {
 describeError(new Error()); // 'Error'
 ```
 
-`describeError` never throws. It describes a null-prototype object, a `toString` that throws, and a `message` accessor that throws as `[unstringifiable value]` instead. The `unknown` parameter is a promise to accept any value, and a describer that fails inside a `catch` block discards the very error that it was called to report.
+`describeError` never throws. When `String` cannot convert a value, as with a null-prototype object, a `toString` that throws, or a `message` accessor that throws, it describes the value by its object tag, such as `[object Object]`, as `String` describes any ordinary object. Only a value whose tag cannot be read either, such as a `Proxy` whose traps throw, is described as `[unstringifiable value]`. The `unknown` parameter is a promise to accept any value, and a describer that fails inside a `catch` block discards the very error that it was called to report.
 
 An `Error` whose `message` is not a string is stringified rather than returned as-is, so the declared `string` return holds for every input.
 
