@@ -15,8 +15,18 @@ describe(listExportTargets, () => {
     });
 
     expect(listExportTargets(tree.dir)).toStrictEqual([
-      { target: './dist/esm/4-release/index.js', tier: '4-release' },
-      { target: './dist/esm/3-candidate/index.js', tier: '3-candidate' },
+      { target: './dist/esm/4-release/index.js', tier: '4-release', entry: 'main' },
+      { target: './dist/esm/3-candidate/index.js', tier: '3-candidate', entry: 'main' },
+    ]);
+  });
+
+  it("pairs a tier's Node entry point with its tier and the node entry", () => {
+    using tree = createTempDir({
+      'package.json': JSON.stringify({ exports: { './proposed/node': './dist/esm/1-proposed/node/index.js' } }),
+    });
+
+    expect(listExportTargets(tree.dir)).toStrictEqual([
+      { target: './dist/esm/1-proposed/node/index.js', tier: '1-proposed', entry: 'node' },
     ]);
   });
 
@@ -25,7 +35,7 @@ describe(listExportTargets, () => {
       'package.json': JSON.stringify({ exports: { './src': './src/mod.ts' } }),
     });
 
-    expect(listExportTargets(tree.dir)).toStrictEqual([{ target: './src/mod.ts', tier: undefined }]);
+    expect(listExportTargets(tree.dir)).toStrictEqual([{ target: './src/mod.ts', tier: undefined, entry: undefined }]);
   });
 
   it('names no tier for an entry point below a tier index', () => {
@@ -34,7 +44,7 @@ describe(listExportTargets, () => {
     });
 
     expect(listExportTargets(tree.dir)).toStrictEqual([
-      { target: './dist/esm/4-release/nested/index.js', tier: undefined },
+      { target: './dist/esm/4-release/nested/index.js', tier: undefined, entry: undefined },
     ]);
   });
 

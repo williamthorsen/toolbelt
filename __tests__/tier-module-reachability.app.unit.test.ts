@@ -4,9 +4,13 @@ import { findMonorepoRoot, getWorkspacePackageDirs } from '@williamthorsen/nmr/w
 import { describe, expect, it } from 'vitest';
 
 import { collectReachableModuleSet } from '../test-utils/collectReachableModuleSet.ts';
+import { createTempDir } from '../test-utils/createTempDir.ts';
 import { iterateSourceFiles } from '../test-utils/iterateSourceFiles.ts';
+import { listEntryIndexes } from '../test-utils/listEntryIndexes.ts';
 import { listExportedTierDirectories } from '../test-utils/listExportedTierDirectories.ts';
 import { SCAFFOLDING_DIRS } from '../test-utils/scaffolding-dirs.ts';
+
+const WORKSPACE_MANIFEST = "packages:\n  - 'packages/*'\n";
 
 describe('Maturity-tier modules', () => {
   it('every module in an exported tier is reachable from a tier index', () => {
@@ -16,12 +20,33 @@ describe('Maturity-tier modules', () => {
     // Guard against a vacuous pass: A broken walk would report no unreachable modules either.
     expect(moduleCount).toBeGreaterThan(0);
   });
+
+  it("counts a module reached only through a tier's Node entry index as reachable", () => {
+    using tree = createTempDir({
+      'packages/fixture/package.json': JSON.stringify({
+        exports: {
+          './candidate': './dist/esm/3-candidate/index.js',
+          './candidate/node': './dist/esm/3-candidate/node/index.js',
+        },
+        name: 'fixture',
+      }),
+      'packages/fixture/src/3-candidate/index.ts': '',
+      'packages/fixture/src/3-candidate/node/index.ts': "export { serve } from './serve.ts';",
+      'packages/fixture/src/3-candidate/node/serve.ts': 'export function serve() {}',
+      'packages/fixture/src/3-candidate/orphan.ts': '',
+      'pnpm-workspace.yaml': WORKSPACE_MANIFEST,
+    });
+
+    const { unreachableModules } = auditTierModules(tree.dir);
+
+    expect(unreachableModules).toStrictEqual(['packages/fixture/src/3-candidate/orphan.ts']);
+  });
 });
 
 // region | Helpers
 
 /**
- * Audits every module in a package's exported maturity tiers, reporting those reached by no tier index. Such a
+ * Audits every module in a package's exported maturity tiers, reporting those reached by no entry index. Such a
  * module compiles into `dist` while no export subpath exposes it, so nothing installed can import it.
  *
  * Reachability is taken across all of a package's exported tiers at once: A module imported by a neighbouring tier
@@ -36,7 +61,7 @@ function auditTierModules(monorepoRoot: string): { moduleCount: number; unreacha
     if (tierDirectories.length === 0) continue;
 
     const reached = new Set(
-      tierDirectories.flatMap((tierDirectory) => [...collectReachableModuleSet(path.join(tierDirectory, 'index.ts'))]),
+      listEntryIndexes(packageDirectory).flatMap((entryIndex) => [...collectReachableModuleSet(entryIndex)]),
     );
 
     for (const tierDirectory of tierDirectories) {

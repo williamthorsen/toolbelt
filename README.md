@@ -49,6 +49,8 @@ Every package exposes each maturity tier of its API as a separate export subpath
 
 Most packages hold their API in `/candidate`, and the package root of most exports nothing.
 
+A tier's Node-only API, when a package has any, is exported under the tier's subpath plus `/node` (`/proposed/node`, or `/node` for the package root), so that a browser bundle importing the tier does not reach it.
+
 ### Moving an export between tiers
 
 | Move                | Criteria                                                                                                                                             |

@@ -5,6 +5,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 import { iterateSourceFiles } from '../test-utils/iterateSourceFiles.ts';
+import { listEntryIndexes } from '../test-utils/listEntryIndexes.ts';
 import { listExportedTierDirectories } from '../test-utils/listExportedTierDirectories.ts';
 import { SCAFFOLDING_DIRS } from '../test-utils/scaffolding-dirs.ts';
 
@@ -33,7 +34,7 @@ function auditUnindexedExports(monorepoRoot: string): { checkedCount: number; mi
     const tierDirectories = listExportedTierDirectories(packageDirectory);
     if (tierDirectories.length === 0) continue;
 
-    const indexFiles = tierDirectories.map((tierDirectory) => path.join(tierDirectory, 'index.ts'));
+    const indexFiles = listEntryIndexes(packageDirectory);
     const sourceFiles = tierDirectories.flatMap((tierDirectory) => [
       ...iterateSourceFiles(tierDirectory, SCAFFOLDING_DIRS),
     ]);
