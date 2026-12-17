@@ -639,9 +639,19 @@ importers:
 
   packages/text-file-store:
     dependencies:
+      '@williamthorsen/toolbelt.errors':
+        specifier: workspace:*
+        version: link:../errors
+      '@williamthorsen/toolbelt.filesystem':
+        specifier: workspace:*
+        version: link:../filesystem
       '@williamthorsen/toolbelt.objects':
         specifier: workspace:*
         version: link:../objects
+    devDependencies:
+      '@williamthorsen/toolbelt.testing':
+        specifier: workspace:*
+        version: link:../testing
 
   packages/tools: {}
 
