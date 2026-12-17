@@ -3,8 +3,8 @@ import path from 'node:path';
 import { findMonorepoRoot, getWorkspacePackageDirs } from '@williamthorsen/nmr/workspace';
 import { describe, expect, it } from 'vitest';
 
-import { createTempDir } from '../test-utils/createTempDir.ts';
 import { collectReachableModuleSet } from '../test-utils/collectReachableModuleSet.ts';
+import { createTempDir } from '../test-utils/createTempDir.ts';
 import { iterateSourceFiles } from '../test-utils/iterateSourceFiles.ts';
 import { listEntryIndexes } from '../test-utils/listEntryIndexes.ts';
 import { listExportedTierDirectories } from '../test-utils/listExportedTierDirectories.ts';
