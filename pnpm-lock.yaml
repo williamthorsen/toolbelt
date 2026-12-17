@@ -440,6 +440,8 @@ importers:
 
   packages/hof: {}
 
+  packages/json: {}
+
   packages/llm:
     dependencies:
       '@ai-sdk/anthropic':

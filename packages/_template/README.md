@@ -49,7 +49,7 @@ Five files record a package, and none is generated from another except where not
 - `AGENTS.md`: Add the domain to the list on the `packages/{domain}/` bullet.
 - `README.md` at the repo root: Add a row to the package map, at its alphabetical position, linking the package's README and repeating its `package.json` description exactly.
 
-Then add the workspace's importer to `pnpm-lock.yaml` by hand: Insert `packages/{domain}: {}` at its alphabetical position in the `importers` block. CI installs with `--frozen-lockfile`, which fails on a workspace that the block omits, and pnpm writes no importer for a workspace declaring no dependencies, so `pnpm install` does not add one whatever the failure advises. `pnpm install --frozen-lockfile` reproduces the failure while the entry is missing.
+Then run `pnpm install --force`, which adds the workspace's importer, `packages/{domain}: {}`, to the `importers` block of `pnpm-lock.yaml`. A plain `pnpm install` leaves the block unchanged while the rest of the lockfile is current, and `pnpm install --frozen-lockfile` accepts the omission, so nothing fails while the entry is missing.
 
 `__tests__/package-registration.app.unit.test.ts` fails on an entry missing from any of the five, or on a map description that differs from the manifest's, and `__tests__/published-package-shape.app.unit.test.ts` fails on a manifest, README, or changelog that still has the template's shape.
 

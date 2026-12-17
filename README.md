@@ -21,6 +21,7 @@ TypeScript utility libraries, each published to npm as `@williamthorsen/toolbelt
 | [`@williamthorsen/toolbelt.git`](packages/git/README.md)                         | Utilities for working with git                                                                                             |
 | [`@williamthorsen/toolbelt.guards`](packages/guards/README.md)                   | TypeScript type guards                                                                                                     |
 | [`@williamthorsen/toolbelt.hof`](packages/hof/README.md)                         | TypeScript higher-order functions                                                                                          |
+| [`@williamthorsen/toolbelt.json`](packages/json/README.md)                       | Utilities for working with JSON                                                                                            |
 | [`@williamthorsen/toolbelt.llm`](packages/llm/README.md)                         | Runs an LLM job in the page or at an operator's endpoint, on a credential of the user's or the operator's.                 |
 | [`@williamthorsen/toolbelt.nodejs`](packages/nodejs/README.md)                   | Utilities for inspecting Node.js runtimes and toolchains                                                                   |
 | [`@williamthorsen/toolbelt.numbers`](packages/numbers/README.md)                 | Utility functions for working with numbers                                                                                 |

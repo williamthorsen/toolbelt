@@ -32,6 +32,7 @@
     "git": "scope:git",
     "guards": "scope:guards",
     "hof": "scope:hof",
+    "json": "scope:json",
     "llm": "scope:llm",
     "nodejs": "scope:nodejs",
     "numbers": "scope:numbers",

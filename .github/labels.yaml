@@ -133,6 +133,9 @@
 - name: scope:hof
   color: 00ff96
   description: ''
+- name: scope:json
+  color: 00ff96
+  description: ''
 - name: scope:llm
   color: 00ff96
   description: ''
