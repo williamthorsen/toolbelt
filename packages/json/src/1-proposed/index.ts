@@ -1,1 +1,1 @@
-export {};
+export { parseJson } from './parseJson.ts';
