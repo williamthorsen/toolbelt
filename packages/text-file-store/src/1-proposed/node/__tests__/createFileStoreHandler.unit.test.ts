@@ -51,10 +51,13 @@ describe(createFileStoreHandler, () => {
       });
     });
 
-    it('refuses a method other than GET with 405', async () => {
+    it('refuses a method other than GET with 405 and an Allow header', async () => {
       using tree = createTempTree({ 'store/': '' });
 
-      expect((await createHandler(tree)(request('/api/files', { method: 'POST' }))).status).toBe(405);
+      const response = await createHandler(tree)(request('/api/files', { method: 'POST' }));
+
+      expect(response.status).toBe(405);
+      expect(response.headers.get('allow')).toBe('GET');
     });
   });
 
@@ -105,10 +108,13 @@ describe(createFileStoreHandler, () => {
       expect((await createHandler(tree)(request('/api/filesx'))).status).toBe(404);
     });
 
-    it('answers 405 for a method that a stored file does not serve', async () => {
+    it('answers 405 with an Allow header for a method that a stored file does not serve', async () => {
       using tree = createTempTree({ 'store/a.md': '' });
 
-      expect((await createHandler(tree)(request('/api/files/a.md', { method: 'POST' }))).status).toBe(405);
+      const response = await createHandler(tree)(request('/api/files/a.md', { method: 'POST' }));
+
+      expect(response.status).toBe(405);
+      expect(response.headers.get('allow')).toBe('GET, PUT, DELETE');
     });
   });
 

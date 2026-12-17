@@ -57,7 +57,7 @@ const handler = createFileStoreHandler({ directory: '/srv/notes', basePath: '/ap
 ```
 
 - `directory`: The absolute directory that holds the files.
-- `basePath`: The path under which the handler serves them, as `createHttpFileStore` takes it.
+- `basePath`: The path under which the handler serves them, such as `/api/files`. It is a path rather than a URL, so it matches the path part of the `basePath` that `createHttpFileStore` takes.
 - `authorize`: Required. A predicate on the request; a refused request is answered `403`.
 - `acceptsName`: Optional. A predicate on a file's name; a refused name is answered `400`. Every name that is empty, starts with `.`, or contains `/`, `\`, or NUL is refused regardless.
 - `validate`: Optional. Returns the problems with a write's name and text; a write with any is answered `422` with them, and the directory is left unchanged.

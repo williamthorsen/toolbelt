@@ -116,6 +116,11 @@ async function readBoundedBody(request: Request): Promise<Uint8Array | undefined
   return body;
 }
 
+/** Answers `405` with one problem and the `Allow` header that RFC 9110 requires of it. */
+function respondWithMethodNotAllowed(allowed: string, message: string): Response {
+  return Response.json({ problems: [{ path: '', message }] }, { status: 405, headers: { allow: allowed } });
+}
+
 /** Answers with one problem, which does not name a path. */
 function respondWithProblem(status: number, message: string): Response {
   return respondWithProblems(status, [{ path: '', message }]);
@@ -132,7 +137,9 @@ async function route(request: Request, settings: HandlerSettings): Promise<Respo
   const url = new URL(request.url);
   const { pathname } = url;
   if (pathname === basePath || pathname === `${basePath}/`) {
-    if (request.method !== 'GET') return respondWithProblem(405, `The store's list does not serve ${request.method}.`);
+    if (request.method !== 'GET') {
+      return respondWithMethodNotAllowed('GET', `The store's list does not serve ${request.method}.`);
+    }
     return Response.json({ files: await listStoredFiles(settings.directory, settings.acceptsName) });
   }
   if (!pathname.startsWith(`${basePath}/`)) return respondWithProblem(404, `The store does not serve ${pathname}.`);
@@ -155,7 +162,7 @@ async function route(request: Request, settings: HandlerSettings): Promise<Respo
     case 'DELETE':
       return serveRemoval(name, settings);
     default:
-      return respondWithProblem(405, `A stored file does not serve ${request.method}.`);
+      return respondWithMethodNotAllowed('GET, PUT, DELETE', `A stored file does not serve ${request.method}.`);
   }
 }
 
