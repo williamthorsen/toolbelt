@@ -112,8 +112,8 @@ describe('Workspace exports', () => {
 
 /**
  * Audits every workspace's `exports` map against its maturity-tier directories, reporting export targets that
- * reach no tier index and tiers, or tiers' Node entry indexes, without a subpath. The counts separate a clean audit from a broken walk,
- * which would report no defects either.
+ * reach no tier index and tiers, or tiers' Node entry indexes, without a subpath. The counts separate a clean audit
+ * from a broken walk, which would report no defects either.
  */
 function auditWorkspaceExports(monorepoRoot: string): {
   danglingTargets: string[];
