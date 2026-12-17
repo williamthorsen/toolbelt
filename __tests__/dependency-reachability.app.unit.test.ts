@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { collectReachableModuleSet } from '../test-utils/collectReachableModuleSet.ts';
 import { isRecord } from '../test-utils/isRecord.ts';
-import { listExportedTierDirectories } from '../test-utils/listExportedTierDirectories.ts';
+import { listEntryIndexes } from '../test-utils/listEntryIndexes.ts';
 import { readManifest } from '../test-utils/readManifest.ts';
 
 // A specifier naming a package rather than a sibling file. A bare side-effect import contains no `from`, so a
@@ -70,7 +70,7 @@ function auditDependencyReachability(monorepoRoot: string): {
 function collectPackageSpecifierSet(packageDirectory: string): Set<string> {
   const specifiers = new Set<string>();
 
-  for (const entryPath of listEntryPaths(packageDirectory)) {
+  for (const entryPath of listEntryIndexes(packageDirectory)) {
     const reached = collectReachableModuleSet(entryPath);
 
     for (const filePath of reached) {
@@ -95,11 +95,6 @@ function listDependencies(manifest: Record<string, unknown>): string[] {
   const dependencies = manifest['dependencies'];
 
   return isRecord(dependencies) ? Object.keys(dependencies).toSorted((a, b) => a.localeCompare(b)) : [];
-}
-
-/** Lists the modules from which a package's walk starts: each exported tier's index. */
-function listEntryPaths(packageDirectory: string): string[] {
-  return listExportedTierDirectories(packageDirectory).map((directory) => path.join(directory, 'index.ts'));
 }
 
 // endregion | Helpers

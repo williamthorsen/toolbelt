@@ -13,6 +13,13 @@ const PACKAGE_MANIFEST = JSON.stringify({
   exports: { './candidate': { import: './dist/esm/3-candidate/index.js' } },
   name: 'fixture',
 });
+const NODE_ENTRY_MANIFEST = JSON.stringify({
+  exports: {
+    './candidate': { import: './dist/esm/3-candidate/index.js' },
+    './candidate/node': { import: './dist/esm/3-candidate/node/index.js' },
+  },
+  name: 'fixture',
+});
 const WORKSPACE_MANIFEST = "packages:\n  - 'packages/*'\n";
 
 describe('Workspace exports', () => {
@@ -57,13 +64,55 @@ describe('Workspace exports', () => {
     expect(unexportedTiers).toStrictEqual(['packages/fixture: src/2-draft has no export subpath']);
     expect(tierCount).toBe(2);
   });
+
+  it("accepts a tier's Node entry index that an export subpath names", () => {
+    using tree = createTempDir({
+      'packages/fixture/package.json': NODE_ENTRY_MANIFEST,
+      'packages/fixture/src/3-candidate/index.ts': '',
+      'packages/fixture/src/3-candidate/node/index.ts': '',
+      'pnpm-workspace.yaml': WORKSPACE_MANIFEST,
+    });
+
+    const { danglingTargets, targetCount, unexportedTiers } = auditWorkspaceExports(tree.dir);
+
+    expect(danglingTargets).toStrictEqual([]);
+    expect(unexportedTiers).toStrictEqual([]);
+    expect(targetCount).toBe(2);
+  });
+
+  it("reports a tier's Node entry index without an export subpath", () => {
+    using tree = createTempDir({
+      'packages/fixture/package.json': PACKAGE_MANIFEST,
+      'packages/fixture/src/3-candidate/index.ts': '',
+      'packages/fixture/src/3-candidate/node/index.ts': '',
+      'pnpm-workspace.yaml': WORKSPACE_MANIFEST,
+    });
+
+    const { unexportedTiers } = auditWorkspaceExports(tree.dir);
+
+    expect(unexportedTiers).toStrictEqual(['packages/fixture: src/3-candidate/node/index.ts has no export subpath']);
+  });
+
+  it('reports a Node export target whose entry index is absent', () => {
+    using tree = createTempDir({
+      'packages/fixture/package.json': NODE_ENTRY_MANIFEST,
+      'packages/fixture/src/3-candidate/index.ts': '',
+      'pnpm-workspace.yaml': WORKSPACE_MANIFEST,
+    });
+
+    const { danglingTargets } = auditWorkspaceExports(tree.dir);
+
+    expect(danglingTargets).toStrictEqual([
+      'packages/fixture: ./dist/esm/3-candidate/node/index.js has no src/3-candidate/node/index.ts',
+    ]);
+  });
 });
 
 // region | Helpers
 
 /**
  * Audits every workspace's `exports` map against its maturity-tier directories, reporting export targets that
- * reach no tier index and tiers without a subpath. The counts separate a clean audit from a broken walk,
+ * reach no tier index and tiers, or tiers' Node entry indexes, without a subpath. The counts separate a clean audit from a broken walk,
  * which would report no defects either.
  */
 function auditWorkspaceExports(monorepoRoot: string): {
@@ -84,18 +133,20 @@ function auditWorkspaceExports(monorepoRoot: string): {
 
     const workspace = path.relative(monorepoRoot, packageDirectory);
     const exportedTiers = new Set<string>();
+    const exportedNodeTiers = new Set<string>();
 
-    for (const { target, tier } of listExportTargets(packageDirectory)) {
-      if (tier === undefined) {
+    for (const { entry, target, tier } of listExportTargets(packageDirectory)) {
+      if (tier === undefined || entry === undefined) {
         danglingTargets.push(`${workspace}: ${target} is not a maturity-tier entry point`);
         continue;
       }
 
       targetCount += 1;
-      exportedTiers.add(tier);
+      (entry === 'node' ? exportedNodeTiers : exportedTiers).add(tier);
 
-      if (!fs.existsSync(path.join(packageDirectory, 'src', tier, 'index.ts'))) {
-        danglingTargets.push(`${workspace}: ${target} has no src/${tier}/index.ts`);
+      const entryIndex = entry === 'node' ? `${tier}/node/index.ts` : `${tier}/index.ts`;
+      if (!fs.existsSync(path.join(packageDirectory, 'src', entryIndex))) {
+        danglingTargets.push(`${workspace}: ${target} has no src/${entryIndex}`);
       }
     }
 
@@ -105,6 +156,11 @@ function auditWorkspaceExports(monorepoRoot: string): {
       tierCount += 1;
       if (!exportedTiers.has(tier)) {
         unexportedTiers.push(`${workspace}: src/${tier} has no export subpath`);
+      }
+
+      const hasNodeIndex = fs.existsSync(path.join(packageDirectory, 'src', tier, 'node', 'index.ts'));
+      if (hasNodeIndex && !exportedNodeTiers.has(tier)) {
+        unexportedTiers.push(`${workspace}: src/${tier}/node/index.ts has no export subpath`);
       }
     }
   }
