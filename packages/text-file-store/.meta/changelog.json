@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-20",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds `createFileStoreHandler`, exported from the new `@williamthorsen/toolbelt.text-file-store/proposed/node` subpath, which returns a Fetch handler `(request: Request) => Promise<Response>` that lists, reads, writes, and removes the regular files of one directory under a `basePath`, with a required `authorize` predicate and optional `acceptsName` and `validate` hooks. (#828)",
+            "hash": "50a5cb27d04d9bf9490ee881c616431b97fecd4b",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-11-22",
     "sections": [

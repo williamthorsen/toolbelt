@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.3.0 — 2026-12-20
+
+### 🎉 Features
+
+- Adds `createFileStoreHandler`, exported from the new `@williamthorsen/toolbelt.text-file-store/proposed/node` subpath, which returns a Fetch handler `(request: Request) => Promise<Response>` that lists, reads, writes, and removes the regular files of one directory under a `basePath`, with a required `authorize` predicate and optional `acceptsName` and `validate` hooks. (#828)
+
 ## 0.2.0 — 2026-11-22
 
 ### 🎉 Features

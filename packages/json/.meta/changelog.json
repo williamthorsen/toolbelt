@@ -1,0 +1,30 @@
+[
+  {
+    "version": "0.2.0",
+    "date": "2026-12-20",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds the `parseJson` function to `@williamthorsen/toolbelt.json/proposed`; it parses JSON text, returns the value as `unknown` rather than `any`, and throws the original `SyntaxError` from `JSON.parse` on invalid input. (#832)",
+            "hash": "88c26dff6747e533e3faf1ccceb719093e78f99b",
+            "entry": 1
+          }
+        ]
+      },
+      {
+        "title": "🏗️ Internal features",
+        "audience": "dev",
+        "items": [
+          {
+            "description": "Adds the empty `@williamthorsen/toolbelt.json` workspace for JSON utilities, with its release label, its row in the root package map, and its importer in `pnpm-lock.yaml`. (#831)",
+            "hash": "691717c8ffe0828294f28a7b2b0ee117e2996f06",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  }
+]
