@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { measureWidth } from '../measureWidth.ts';
 
+const ESCAPE = '\u{1B}';
+
 describe(measureWidth, () => {
   it.each([
     ['hello', 5],
@@ -16,7 +18,7 @@ describe(measureWidth, () => {
     ['⚠️', 2, 2],
     ['✅', 2, 1],
     ['👨‍👩‍👧‍👦', 2, 11],
-    ['\u{1B}[31mred\u{1B}[39m', 3, 13],
+    [`${ESCAPE}[31mred${ESCAPE}[39m`, 3, 13],
   ])('reports %o as %i cells although its length is %i', (text, width, length) => {
     expect(text).toHaveLength(length);
     expect(measureWidth(text)).toBe(width);

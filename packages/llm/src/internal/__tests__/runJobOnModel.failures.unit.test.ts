@@ -10,6 +10,8 @@ import type { UserCredential } from '../../types/credential.ts';
 import { createModel } from '../createModel.ts';
 import { runJobOnModel } from '../runJobOnModel.ts';
 
+const RIGHT_SINGLE_QUOTATION_MARK = '\u{2019}';
+
 // The bodies that each provider returns for a key that it does not accept.
 const REFUSALS: ReadonlyArray<readonly [UserCredential, number, unknown, string]> = [
   [
@@ -83,7 +85,7 @@ describe(runJobOnModel, () => {
     'reports a %s key that a header cannot carry as failed, without a request',
     async (provider) => {
       const fetch = vi.fn<typeof globalThis.fetch>();
-      const model = createModel({ provider, apiKey: 'k\u{2019}', model: 'm' }, fetch);
+      const model = createModel({ provider, apiKey: `k${RIGHT_SINGLE_QUOTATION_MARK}`, model: 'm' }, fetch);
 
       const error = await captureRejection(runJobOnModel(createSubmitJob(), model));
 

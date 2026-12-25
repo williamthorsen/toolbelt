@@ -7,7 +7,7 @@
  */
 export function computeFakeMathRandom(seed: number): number {
   // Hash the seed's digits so that every digit, fractional ones included, varies the result
-  const seedDigits = seed.toString().replace('.', '');
+  const seedDigits = String(seed).replace('.', '');
 
   let hash = 0;
 

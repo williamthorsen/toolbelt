@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { stripCommonIndent } from '../stripCommonIndent.ts';
 
+const BYTE_ORDER_MARK = '\u{FEFF}';
+const NO_BREAK_SPACE = '\u{A0}';
+
 describe(stripCommonIndent, () => {
   it('removes the indent shared by every line', () => {
     expect(stripCommonIndent('    alpha\n    beta')).toBe('alpha\nbeta');
@@ -36,11 +39,13 @@ describe(stripCommonIndent, () => {
   });
 
   it('dedents a text with a byte-order mark, keeping the mark', () => {
-    expect(stripCommonIndent('\u{FEFF}  alpha\n  beta')).toBe('\u{FEFF}alpha\nbeta');
+    expect(stripCommonIndent(`${BYTE_ORDER_MARK}  alpha\n  beta`)).toBe(`${BYTE_ORDER_MARK}alpha\nbeta`);
   });
 
   it('treats a non-breaking space as content rather than as indentation', () => {
-    expect(stripCommonIndent('  \u{A0}alpha\n  \u{A0}beta')).toBe('\u{A0}alpha\n\u{A0}beta');
+    expect(stripCommonIndent(`  ${NO_BREAK_SPACE}alpha\n  ${NO_BREAK_SPACE}beta`)).toBe(
+      `${NO_BREAK_SPACE}alpha\n${NO_BREAK_SPACE}beta`,
+    );
   });
 
   it.each(['', '\n', ' '.repeat(3), '\t\n\t'])('returns a defined result for %j', (text) => {

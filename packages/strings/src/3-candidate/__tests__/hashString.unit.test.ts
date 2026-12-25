@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { hashString, type HashStringOptions } from '../hashString.ts';
 
+const HIGH_SURROGATE = '\u{D800}';
+const LOW_SURROGATE = '\u{DFFF}';
+const MUSICAL_SYMBOL_G_CLEF = '\u{1D11E}';
+
 const MAX_UINT32 = 0xffff_ffff;
 const UINT32_SIZE = 2 ** 32;
 const N_BUCKETS = 1000;
@@ -14,9 +18,9 @@ describe(hashString, () => {
     { scenario: 'a single character', text: 'a', expected: 2_448_022_055 },
     { scenario: 'two characters', text: 'ab', expected: 4_121_897_818 },
     { scenario: 'a sentence', text: 'The quick brown fox jumps over the lazy dog', expected: 112_255_153 },
-    { scenario: 'an astral character', text: '\u{1D11E}', expected: 763_714_609 },
-    { scenario: 'a lone high surrogate', text: '\u{D800}', expected: 1_077_169_969 },
-    { scenario: 'a lone low surrogate', text: '\u{DFFF}', expected: 1_709_237_870 },
+    { scenario: 'an astral character', text: MUSICAL_SYMBOL_G_CLEF, expected: 763_714_609 },
+    { scenario: 'a lone high surrogate', text: HIGH_SURROGATE, expected: 1_077_169_969 },
+    { scenario: 'a lone low surrogate', text: LOW_SURROGATE, expected: 1_709_237_870 },
   ];
 
   it.each(digestCases)('returns the locked digest for $scenario', ({ expected, text }) => {
@@ -24,7 +28,7 @@ describe(hashString, () => {
   });
 
   it('distinguishes lone surrogates, which a UTF-8 encoding would conflate', () => {
-    expect(hashString('\u{D800}')).not.toBe(hashString('\u{DFFF}'));
+    expect(hashString(HIGH_SURROGATE)).not.toBe(hashString(LOW_SURROGATE));
   });
 
   it('confines every result to the full 32-bit range by default', () => {

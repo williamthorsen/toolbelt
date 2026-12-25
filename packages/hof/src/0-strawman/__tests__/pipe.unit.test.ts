@@ -113,7 +113,7 @@ function thenableDouble(n: number): PromiseLike<number> {
 
 /** Converts a number to a string. */
 function toString(s: number): string {
-  return s.toString();
+  return String(s);
 }
 
 /** Upper-cases a string. */

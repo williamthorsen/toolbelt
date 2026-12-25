@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { measureWidth } from '../measureWidth.ts';
 import { truncateToWidth } from '../truncateToWidth.ts';
 
-const RED = '\u{1B}[31m';
-const RESET = '\u{1B}[39m';
+const ESCAPE = '\u{1B}';
+const RED = `${ESCAPE}[31m`;
+const RESET = `${ESCAPE}[39m`;
 
 describe(truncateToWidth, () => {
   it('returns text that already fits, unchanged', () => {
