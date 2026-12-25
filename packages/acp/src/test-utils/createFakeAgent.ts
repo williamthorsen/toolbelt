@@ -53,7 +53,10 @@ export interface FakeAgentConfig {
   /** Keeps the turn open forever, `session/cancel` included. */
   readonly ignoreCancel?: boolean;
   readonly stopReason?: StopReason;
-  /** Returned from `session/prompt` as `usage`, which agents on ACP SDK 2.15 or earlier send and 2.16 does not declare. */
+  /**
+   * Returned from `session/prompt` as `usage`, which agents on ACP SDK 2.15 or earlier send and 2.16 does not
+   * declare.
+   */
   readonly legacyUsage?: Usage;
   /** Process form only: writes `stderr` and exits with `code` before reading any message. */
   readonly exitBeforeInitialize?: { readonly stderr: string; readonly code: number };
