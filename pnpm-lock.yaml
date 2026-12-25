@@ -228,8 +228,8 @@ importers:
         specifier: 0.14.1
         version: 0.14.1(readyup@0.47.4(esbuild@0.28.2))
       codeassembly:
-        specifier: 0.24.0
-        version: 0.24.0(esbuild@0.28.2)
+        specifier: 0.27.0
+        version: 0.27.0(esbuild@0.28.2)
       eslint:
         specifier: 10.17.0
         version: 10.17.0(jiti@2.7.0)
@@ -1776,8 +1776,8 @@ packages:
     resolution: {integrity: sha512-9XyA3V3uYEqGN+KxWsa5fFnE6ONab9+nkyhUzJNRDMxZc13FHooOQYoJ41U/g2rlQoeHoOEGgk2qh0VRKR99TA==}
     engines: {node: '>=22'}
 
-  codeassembly@0.24.0:
-    resolution: {integrity: sha512-PCHvo3ULj8xoDUQWnyYRS/jVfEHHS+nH7ivhPIzHZ7HefLbR2BfR7rZFre1kQgW6eCwm/P2+dwksSe501gGpsg==}
+  codeassembly@0.27.0:
+    resolution: {integrity: sha512-OzULMLV9yCy6gF6+Sx0MXlc+X1aiOLupvaa2L9vxnE+CMFMHZMsDxkbOnRwaptEyqDYdLDMNU82t1JwHAETr2A==}
     engines: {node: '>=24'}
     hasBin: true
     peerDependencies:
@@ -3752,11 +3752,13 @@ snapshots:
       string-width: 8.3.0
       strip-ansi: 7.2.0
 
-  codeassembly@0.24.0(esbuild@0.28.2):
+  codeassembly@0.27.0(esbuild@0.28.2):
     dependencies:
       '@williamthorsen/change-grammar': 0.5.0
       '@williamthorsen/nmr-core': 0.16.6
       '@williamthorsen/toolbelt.errors': 0.12.0
+      '@williamthorsen/toolbelt.packaging': 0.10.1
+      '@williamthorsen/toolbelt.strings': 11.0.0
       '@williamthorsen/toolbelt.terminal': 0.4.0
       yaml: 2.9.1
       zod: 4.6.7

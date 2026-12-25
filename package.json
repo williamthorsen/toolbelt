@@ -35,7 +35,7 @@
     "@williamthorsen/release-kit": "18.9.0",
     "@williamthorsen/strict-lint": "16.1.0",
     "@williamthorsen/tsconfig": "0.14.1",
-    "codeassembly": "0.24.0",
+    "codeassembly": "0.27.0",
     "eslint": "10.17.0",
     "jiti": "2.7.0",
     "lefthook": "2.3.3",
