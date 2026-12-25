@@ -4,8 +4,6 @@ import { defineConfig } from '@williamthorsen/nmr/taze';
 export default defineConfig({
   // Hold packages at their current versions, so that an upgrade pass never proposes them.
   exclude: [
-    // Hold at 2.15.0 until #835 migrates `acp` to 2.16.0's `token_usage` reporting.
-    '@agentclientprotocol/sdk',
     // Hold at 7.1.9: Every later release depends on `@vercel/oidc` 6.x, published without the provenance attestation
     // of 3.x, which pnpm's `trustPolicy: no-downgrade` refuses to install.
     'ai',
