@@ -147,11 +147,11 @@ export async function* runAcpPrompt(
       const response = await responding;
       if (permissionFailure !== undefined) throw permissionFailure.error;
       const { stopReason } = response;
-      const usage = lastCumulativeUsage === undefined ? readLegacyUsage(response) : lastCumulativeUsage;
+      const usage = selectStopUsage(lastCumulativeUsage, response);
       queue.push({
         type: 'stopped',
         stopReason,
-        ...(isNonNullable(usage) && { usage }),
+        ...(usage !== undefined && { usage }),
         ...(lastCost !== undefined && { cost: lastCost }),
       });
     }
@@ -326,6 +326,18 @@ function rejectOnAbort(signal: AbortSignal): Promise<never> {
     { once: true },
   );
   return promise;
+}
+
+/**
+ * Returns the run's last reported total, nothing once the agent cleared it, and the prompt response's legacy usage
+ * when the agent never reported one.
+ */
+function selectStopUsage(
+  lastCumulativeUsage: CumulativeUsage | null | undefined,
+  response: unknown,
+): CumulativeUsage | undefined {
+  if (lastCumulativeUsage === undefined) return readLegacyUsage(response);
+  return lastCumulativeUsage ?? undefined;
 }
 
 /** Wraps text as an ACP text content block. */
