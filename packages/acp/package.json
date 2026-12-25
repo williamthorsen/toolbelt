@@ -46,9 +46,10 @@
     "prepublishOnly": "nmr build"
   },
   "dependencies": {
-    "@agentclientprotocol/sdk": "2.15.0",
+    "@agentclientprotocol/sdk": "2.16.0",
     "@williamthorsen/toolbelt.errors": "workspace:*",
-    "@williamthorsen/toolbelt.guards": "workspace:*"
+    "@williamthorsen/toolbelt.guards": "workspace:*",
+    "@williamthorsen/toolbelt.objects": "workspace:*"
   },
   "devDependencies": {
     "@modelcontextprotocol/client": "2.6.0",

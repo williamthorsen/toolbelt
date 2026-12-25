@@ -3,6 +3,7 @@ import {
   client,
   type ContentBlock,
   type Cost,
+  type CumulativeUsage,
   McpOverAcpProvider,
   type McpServer as McpServerDeclaration,
   methods,
@@ -12,8 +13,10 @@ import {
   type RequestPermissionResponse,
   type SessionModeState,
   type Stream,
+  type Usage,
 } from '@agentclientprotocol/sdk/unstable';
-import { isNonNullable } from '@williamthorsen/toolbelt.guards';
+import { isNonNullable, isNumber } from '@williamthorsen/toolbelt.guards';
+import { isRecord } from '@williamthorsen/toolbelt.objects';
 
 import type { PermissionPolicy, RunEvent, RunPromptOptions } from '../types/run.ts';
 import { createEventQueue, type EventQueue } from './createEventQueue.ts';
@@ -33,6 +36,15 @@ export interface AcpRunSettings {
  * @internal
  */
 export const DEFAULT_ACP_RUN_SETTINGS: AcpRunSettings = { cancelGraceMs: 10_000 };
+
+/** The optional token counts that `readLegacyUsage` copies beside `totalTokens`. */
+const LEGACY_USAGE_COUNT_KEYS = [
+  'cachedReadTokens',
+  'cachedWriteTokens',
+  'inputTokens',
+  'outputTokens',
+  'thoughtTokens',
+] as const satisfies readonly (keyof Usage)[];
 
 const CANCELLED: RequestPermissionResponse = { outcome: { outcome: 'cancelled' } };
 
@@ -57,6 +69,8 @@ export async function* runAcpPrompt(
   const queue = createEventQueue<RunEvent>();
   const halt = new AbortController();
   let lastCost: Cost | undefined;
+  // `undefined` until the agent reports a total, and `null` once it clears one.
+  let lastCumulativeUsage: CumulativeUsage | null | undefined;
   const cancelling = new AbortController();
   let cancelTimer: NodeJS.Timeout | undefined;
   let onAbort: ((reason: unknown) => void) | undefined;
@@ -65,8 +79,9 @@ export async function* runAcpPrompt(
 
   const app = client({ name: '@williamthorsen/toolbelt.acp' })
     .onNotification(methods.client.session.update, ({ params: { update } }) => {
-      if (update.sessionUpdate === 'usage_update' && update.cost !== undefined && update.cost !== null) {
-        lastCost = update.cost;
+      if (update.sessionUpdate === 'usage_update') {
+        if (isNonNullable(update.cost)) lastCost = update.cost;
+        if (update.cumulativeUsage !== undefined) lastCumulativeUsage = update.cumulativeUsage;
       }
       queue.push({ type: 'update', update });
     })
@@ -129,12 +144,14 @@ export async function* runAcpPrompt(
       };
       if (signal?.aborted === true) onAbort(signal.reason);
 
-      const { stopReason, usage } = await responding;
+      const response = await responding;
       if (permissionFailure !== undefined) throw permissionFailure.error;
+      const { stopReason } = response;
+      const usage = selectStopUsage(lastCumulativeUsage, response);
       queue.push({
         type: 'stopped',
         stopReason,
-        ...(isNonNullable(usage) && { usage }),
+        ...(usage !== undefined && { usage }),
         ...(lastCost !== undefined && { cost: lastCost }),
       });
     }
@@ -282,6 +299,21 @@ function formatModeIds(modeIds: readonly string[]): string {
   return modeIds.length === 0 ? 'no modes' : modeIds.map((id) => `"${id}"`).join(', ');
 }
 
+/**
+ * Returns the token counts of the `usage` that a prompt response from an agent on ACP SDK 2.15 or earlier contains,
+ * when it reports a total.
+ */
+function readLegacyUsage(response: unknown): Usage | undefined {
+  const usage = isRecord(response) ? response['usage'] : undefined;
+  if (!isRecord(usage) || !isNumber(usage['totalTokens'])) return undefined;
+  const counts: Usage = { totalTokens: usage['totalTokens'] };
+  for (const key of LEGACY_USAGE_COUNT_KEYS) {
+    const count = usage[key];
+    if (isNumber(count)) counts[key] = count;
+  }
+  return counts;
+}
+
 /** Returns a promise that rejects with the signal's reason once it aborts. */
 function rejectOnAbort(signal: AbortSignal): Promise<never> {
   const { promise, reject } = Promise.withResolvers<never>();
@@ -294,6 +326,18 @@ function rejectOnAbort(signal: AbortSignal): Promise<never> {
     { once: true },
   );
   return promise;
+}
+
+/**
+ * Returns the run's last reported total, nothing once the agent cleared it, and the prompt response's legacy usage
+ * when the agent never reported one.
+ */
+function selectStopUsage(
+  lastCumulativeUsage: CumulativeUsage | null | undefined,
+  response: unknown,
+): CumulativeUsage | undefined {
+  if (lastCumulativeUsage === undefined) return readLegacyUsage(response);
+  return lastCumulativeUsage ?? undefined;
 }
 
 /** Wraps text as an ACP text content block. */
