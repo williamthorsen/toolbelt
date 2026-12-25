@@ -24,7 +24,7 @@ for await (const event of runPrompt({ agent: claudeCodeProfile(), cwd: process.c
 }
 ```
 
-`runPrompt` starts the agent that the profile names, connects to it through ACP v1, and yields each `update` that the agent sends during the turn, then one `stopped` event that contains the stop reason and, when the agent reports them, token usage and cost. Optional `instructions` reach the agent as a system prompt when it supports one, and ahead of the prompt otherwise. An `AbortSignal` cancels the run. A failed run rejects with an `AgentRunError`, which records the command, how the agent exited, and the end of its stderr. The doc comments of `runPrompt` and its types state the details.
+`runPrompt` starts the agent that the profile names, connects to it through ACP v1, and yields each `update` that the agent sends during the turn, then one `stopped` event that contains the stop reason and, when the agent reports them, the running token total of the session and its subagents, and cost. Optional `instructions` reach the agent as a system prompt when it supports one, and ahead of the prompt otherwise. An `AbortSignal` cancels the run. A failed run rejects with an `AgentRunError`, which records the command, how the agent exited, and the end of its stderr. The doc comments of `runPrompt` and its types state the details.
 
 ### Profiles
 
