@@ -70,7 +70,7 @@ export abstract class TextNode {
     for (let i = 0; i < indices.length; i++) {
       const element = indices[i];
       if (typeof element === 'number') {
-        encodedIndices += element.toString();
+        encodedIndices += String(element);
       } else if (Array.isArray(element)) {
         let encodedChildIndices = this.encodeIndices(element, depth + 1);
         if (depth) encodedChildIndices = this.delimit(encodedChildIndices);

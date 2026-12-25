@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { defineGlyphSet, type Glyph, measureGlyphColumn } from '../defineGlyphSet.ts';
 
+const REGIONAL_INDICATOR_A = '\u{1F1E6}';
+
 describe(defineGlyphSet, () => {
   it('gives every name a glyph in each style', () => {
     const set = defineGlyphSet({ failed: { plain: 'FAIL', rich: '🔴' }, passed: { plain: 'PASS', rich: '🟢' } });
@@ -41,7 +43,7 @@ describe(defineGlyphSet, () => {
     ['P', 'an ASCII letter'],
     ['', 'nothing at all'],
     // The one Emoji_Presentation range that is East_Asian_Width=Neutral alone, so width 2 would be wrong for it.
-    ['\u{1F1E6}', 'a lone regional indicator'],
+    [REGIONAL_INDICATOR_A, 'a lone regional indicator'],
   ])('rejects the rich glyph %s, which is %s', (rich) => {
     expect(() => defineGlyphSet({ passed: { plain: 'PASS', rich } })).toThrow(TypeError);
   });

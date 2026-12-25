@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { findCommonIndent, findLineIndent, isBlankText } from '../indent-rules.ts';
 
+const BYTE_ORDER_MARK = '\u{FEFF}';
+const IDEOGRAPHIC_SPACE = '\u{3000}';
+const NO_BREAK_SPACE = '\u{A0}';
+
 describe(findCommonIndent, () => {
   it('returns the shared indent when every line agrees', () => {
     expect(findCommonIndent(['  alpha', '  beta'])).toBe('  ');
@@ -33,12 +37,12 @@ describe(findLineIndent, () => {
     expect(findLineIndent(' \t alpha')).toBe(' \t ');
   });
 
-  it.each(['\u{FEFF}', '\u{A0}', '\u{3000}'])('does not treat %j as indentation', (character) => {
+  it.each([BYTE_ORDER_MARK, NO_BREAK_SPACE, IDEOGRAPHIC_SPACE])('does not treat %j as indentation', (character) => {
     expect(findLineIndent(`${character}alpha`)).toBe('');
   });
 
   it('stops at the first character that is neither tab nor space', () => {
-    expect(findLineIndent('  \u{A0}  alpha')).toBe('  ');
+    expect(findLineIndent(`  ${NO_BREAK_SPACE}  alpha`)).toBe('  ');
   });
 });
 
@@ -47,7 +51,7 @@ describe(isBlankText, () => {
     expect(isBlankText(text)).toBe(true);
   });
 
-  it.each(['alpha', '  alpha', '\u{A0}', '\u{FEFF}', '\u{3000}'])('reports %j as content', (text) => {
+  it.each(['alpha', '  alpha', NO_BREAK_SPACE, BYTE_ORDER_MARK, IDEOGRAPHIC_SPACE])('reports %j as content', (text) => {
     expect(isBlankText(text)).toBe(false);
   });
 });
