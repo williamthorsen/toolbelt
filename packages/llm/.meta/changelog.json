@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.6.2",
+    "date": "2026-12-25",
+    "sections": [
+      {
+        "title": "📦 Dependencies",
+        "audience": "dev",
+        "items": [
+          {
+            "description": "Upgrades the four `@ai-sdk` providers of `@williamthorsen/toolbelt.llm` to their latest patch releases. (#836)",
+            "hash": "73131c6f0a72fe6b8b3638161a463c694355f6d9",
+            "entry": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.1",
     "date": "2026-12-15",
     "sections": [

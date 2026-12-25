@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.8.2 — 2026-12-25
+
+### 📦 Dependencies
+
+- Bumped `@williamthorsen/toolbelt.errors` to 0.12.1
+
 ## 0.8.1 — 2026-12-15
 
 ### 📦 Dependencies

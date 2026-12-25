@@ -1,5 +1,16 @@
 [
   {
+    "version": "5.3.1",
+    "date": "2026-12-25",
+    "sections": [
+      {
+        "title": "📦 Dependencies",
+        "audience": "dev",
+        "items": [{ "description": "Bumped `@williamthorsen/toolbelt.numbers` to 9.0.1" }]
+      }
+    ]
+  },
+  {
     "version": "5.3.0",
     "date": "2026-12-15",
     "sections": [

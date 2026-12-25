@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.5.0 — 2026-12-25
+
+### 🎉 Features
+
+- 🚨 **Breaking:** Changes the `usage` of the `stopped` event from `runPrompt` to the `CumulativeUsage` reported by the last `usage_update`, which covers the session and its subagents, and exports the `CumulativeUsage` type from `@williamthorsen/toolbelt.acp/proposed`. (#837)
+
+### 📦 Dependencies
+
+- Upgrades `@agentclientprotocol/sdk` from 2.15.0 to 2.16.0 and removes the hold in `taze.config.ts` that kept upgrade passes from proposing it. (#837)
+
 ## 0.4.1 — 2026-12-15
 
 ### 📦 Dependencies

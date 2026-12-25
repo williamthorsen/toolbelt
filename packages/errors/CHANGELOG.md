@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.12.1 — 2026-12-25
+
+### 📦 Dependencies
+
+- Upgrade dependencies to their latest compatible versions (#836)
+
+  Upgrades the repository's dependencies to their latest compatible versions, among them the `@williamthorsen/eslint-config-typescript` and `@williamthorsen/strict-lint` majors, and edits the code to satisfy the two `unicorn` rules that those majors now report as errors. It also excludes `@agentclientprotocol/sdk` and `ai` from `nmr upgrade`, because their next releases either remove an API that `acp` uses or depend on a package that pnpm's trust policy refuses to install.
+
 ## 0.12.0 — 2026-12-15
 
 ### 🎉 Features

@@ -1,6 +1,6 @@
 {
   "name": "@williamthorsen/toolbelt.objects",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Utilities for working with objects in JavaScript and TypeScript",
   "keywords": [
     "deep-equal",

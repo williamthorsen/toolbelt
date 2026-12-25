@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 4.2.7 — 2026-12-25
+
+### 📦 Dependencies
+
+- Bumped `@williamthorsen/toolbelt.errors` to 0.12.1
+- Bumped `@williamthorsen/toolbelt.filesystem` to 0.12.2
+- Bumped `@williamthorsen/toolbelt.packaging` to 0.10.2
+
 ## 4.2.6 — 2026-12-15
 
 ### 📦 Dependencies

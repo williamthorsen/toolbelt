@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 5.3.1 — 2026-12-25
+
+### 📦 Dependencies
+
+- Bumped `@williamthorsen/toolbelt.numbers` to 9.0.1
+
 ## 5.3.0 — 2026-12-15
 
 ### 🎉 Features

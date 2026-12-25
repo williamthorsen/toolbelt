@@ -1,6 +1,6 @@
 {
   "name": "@williamthorsen/toolbelt.git",
-  "version": "0.7.11",
+  "version": "0.7.12",
   "description": "Utilities for working with git",
   "keywords": [
     "esm",

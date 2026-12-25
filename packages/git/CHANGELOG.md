@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.7.12 — 2026-12-25
+
+### 📦 Dependencies
+
+- Bumped `@williamthorsen/toolbelt.numbers` to 9.0.1
+- Bumped `@williamthorsen/toolbelt.strings` to 11.0.1
+
 ## 0.7.11 — 2026-11-19
 
 ### 📦 Dependencies

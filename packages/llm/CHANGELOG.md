@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.6.2 — 2026-12-25
+
+### 📦 Dependencies
+
+- Upgrades the four `@ai-sdk` providers of `@williamthorsen/toolbelt.llm` to their latest patch releases. (#836)
+
 ## 0.6.1 — 2026-12-15
 
 ### 📦 Dependencies

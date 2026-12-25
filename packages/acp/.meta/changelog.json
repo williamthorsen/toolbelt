@@ -1,5 +1,35 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-25",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Changes the `usage` of the `stopped` event from `runPrompt` to the `CumulativeUsage` reported by the last `usage_update`, which covers the session and its subagents, and exports the `CumulativeUsage` type from `@williamthorsen/toolbelt.acp/proposed`. (#837)",
+            "breaking": true,
+            "migration": "Type a read of `stopped.usage` as `CumulativeUsage` from `@williamthorsen/toolbelt.acp/proposed` rather than `Usage`, and expect its counts to include the session's subagents and to be absent when the agent clears its total, while an agent on ACP SDK 2.15 or earlier still reports the counts from its prompt response.",
+            "hash": "64278f0763eb59c511e46d0b27c770ebca8e0515",
+            "entry": 1
+          }
+        ]
+      },
+      {
+        "title": "📦 Dependencies",
+        "audience": "dev",
+        "items": [
+          {
+            "description": "Upgrades `@agentclientprotocol/sdk` from 2.15.0 to 2.16.0 and removes the hold in `taze.config.ts` that kept upgrade passes from proposing it. (#837)",
+            "hash": "64278f0763eb59c511e46d0b27c770ebca8e0515",
+            "entry": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.1",
     "date": "2026-12-15",
     "sections": [

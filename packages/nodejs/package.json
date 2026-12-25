@@ -1,6 +1,6 @@
 {
   "name": "@williamthorsen/toolbelt.nodejs",
-  "version": "4.2.6",
+  "version": "4.2.7",
   "description": "Utilities for inspecting Node.js runtimes and toolchains",
   "keywords": [
     "esm",
