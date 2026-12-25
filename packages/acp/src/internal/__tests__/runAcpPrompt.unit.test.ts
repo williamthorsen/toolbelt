@@ -1,3 +1,4 @@
+import type { CumulativeUsage, SessionUpdate } from '@agentclientprotocol/sdk/unstable';
 import { describe, expect, it } from 'vitest';
 
 import { createFakeAgent, findParams } from '../../test-utils/createFakeAgent.ts';
@@ -10,16 +11,29 @@ import {
 import type { PermissionPolicy } from '../../types/run.ts';
 import { runAcpPrompt } from '../runAcpPrompt.ts';
 
+/** Sequences of reported totals, each of which leaves 25 tokens as the run's total. */
+const TOTAL_SEQUENCES: readonly { readonly name: string; readonly totals: readonly (CumulativeUsage | undefined)[] }[] =
+  [
+    { name: 'replaces the total with each one reported', totals: [{ totalTokens: 10 }, { totalTokens: 25 }] },
+    { name: 'keeps the total when a later update omits it', totals: [{ totalTokens: 25 }, undefined] },
+    { name: 'takes a lower total as a reset', totals: [{ totalTokens: 40 }, { totalTokens: 25 }] },
+  ];
+
 describe(runAcpPrompt, () => {
-  it('relays the updates in order, then reports the stop with usage and the last cost', async () => {
+  it('relays the updates in order, then reports the stop with the last total and the last cost', async () => {
     const usage = { totalTokens: 30, inputTokens: 20, outputTokens: 10 };
     const { agent } = createFakeAgent({
       updates: [
         TEXT_UPDATE,
         { sessionUpdate: 'usage_update', used: 1, size: 100, cost: { amount: 0.01, currency: 'USD' } },
-        { sessionUpdate: 'usage_update', used: 2, size: 100, cost: { amount: 0.02, currency: 'USD' } },
+        {
+          sessionUpdate: 'usage_update',
+          used: 2,
+          size: 100,
+          cost: { amount: 0.02, currency: 'USD' },
+          cumulativeUsage: usage,
+        },
       ],
-      usage,
     });
 
     const events = await Array.fromAsync(runAcpPrompt(agent, OPTIONS));
@@ -32,6 +46,45 @@ describe(runAcpPrompt, () => {
       usage,
       cost: { amount: 0.02, currency: 'USD' },
     });
+  });
+
+  it.each(TOTAL_SEQUENCES)('$name', async ({ totals }) => {
+    const { agent } = createFakeAgent({ updates: totals.map((total) => buildUsageUpdate(total)) });
+
+    const stop = (await Array.fromAsync(runAcpPrompt(agent, OPTIONS))).at(-1);
+
+    expect(stop).toMatchObject({ type: 'stopped', usage: { totalTokens: 25 } });
+  });
+
+  it('prefers the reported total to the usage of the prompt response', async () => {
+    const { agent } = createFakeAgent({
+      updates: [buildUsageUpdate({ totalTokens: 25 })],
+      legacyUsage: { totalTokens: 99 },
+    });
+
+    const stop = (await Array.fromAsync(runAcpPrompt(agent, OPTIONS))).at(-1);
+
+    expect(stop).toMatchObject({ type: 'stopped', usage: { totalTokens: 25 } });
+  });
+
+  it('reports no usage once the agent clears its total, even with usage on the prompt response', async () => {
+    const { agent } = createFakeAgent({
+      updates: [buildUsageUpdate({ totalTokens: 25 }), buildUsageUpdate(null)],
+      legacyUsage: { totalTokens: 99 },
+    });
+
+    const events = await Array.fromAsync(runAcpPrompt(agent, OPTIONS));
+
+    expect(events.at(-1)).toStrictEqual({ type: 'stopped', stopReason: 'end_turn' });
+  });
+
+  it('reports the usage of the prompt response from an agent that reports no total', async () => {
+    const legacyUsage = { totalTokens: 30, inputTokens: 20, outputTokens: 10 };
+    const { agent } = createFakeAgent({ updates: [buildUsageUpdate(undefined)], legacyUsage });
+
+    const stop = (await Array.fromAsync(runAcpPrompt(agent, OPTIONS))).at(-1);
+
+    expect(stop).toStrictEqual({ type: 'stopped', stopReason: 'end_turn', usage: legacyUsage });
   });
 
   it('omits usage and cost from the stop when the agent reports neither', async () => {
@@ -294,3 +347,15 @@ describe(runAcpPrompt, () => {
     });
   });
 });
+
+// region | Helpers
+/** Builds a `usage_update` that reports `total` as its cumulative usage, or omits the field when it is `undefined`. */
+function buildUsageUpdate(total: CumulativeUsage | null | undefined): SessionUpdate {
+  return {
+    sessionUpdate: 'usage_update',
+    used: 1,
+    size: 100,
+    ...(total !== undefined && { cumulativeUsage: total }),
+  };
+}
+// endregion | Helpers

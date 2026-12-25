@@ -53,7 +53,8 @@ export interface FakeAgentConfig {
   /** Keeps the turn open forever, `session/cancel` included. */
   readonly ignoreCancel?: boolean;
   readonly stopReason?: StopReason;
-  readonly usage?: Usage;
+  /** Returned from `session/prompt` as `usage`, which agents on ACP SDK 2.15 or earlier send and 2.16 does not declare. */
+  readonly legacyUsage?: Usage;
   /** Process form only: writes `stderr` and exits with `code` before reading any message. */
   readonly exitBeforeInitialize?: { readonly stderr: string; readonly code: number };
   /** Process form only: the file to which the process writes its pid. */
@@ -145,7 +146,7 @@ export function createFakeAgent(config: FakeAgentConfig = {}): { agent: AgentApp
       await requestPermission();
       return {
         stopReason: config.stopReason ?? 'end_turn',
-        ...(config.usage !== undefined && { usage: config.usage }),
+        ...(config.legacyUsage !== undefined && { usage: config.legacyUsage }),
       };
     })
     .onNotification(methods.agent.mcp.message, mcpCaller.handleNotification);
