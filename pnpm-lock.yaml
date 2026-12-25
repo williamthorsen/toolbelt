@@ -268,6 +268,9 @@ importers:
       '@williamthorsen/toolbelt.guards':
         specifier: workspace:*
         version: link:../guards
+      '@williamthorsen/toolbelt.objects':
+        specifier: workspace:*
+        version: link:../objects
     devDependencies:
       '@modelcontextprotocol/client':
         specifier: 2.6.0

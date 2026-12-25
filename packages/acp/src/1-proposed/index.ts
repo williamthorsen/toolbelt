@@ -17,6 +17,7 @@ export { rovoDevProfile, type RovoDevProfileOptions } from './rovoDevProfile.ts'
 export { runPrompt } from './runPrompt.ts';
 export type {
   Cost,
+  CumulativeUsage,
   McpServerStdio,
   RequestPermissionRequest,
   SessionUpdate,

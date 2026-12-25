@@ -1,10 +1,10 @@
 import type {
   Cost,
+  CumulativeUsage,
   McpServerStdio,
   RequestPermissionRequest,
   SessionUpdate,
   StopReason,
-  Usage,
 } from '@agentclientprotocol/sdk/unstable';
 import type { McpServerFactory } from '@modelcontextprotocol/server';
 
@@ -122,8 +122,12 @@ export type RunEvent =
   | {
       readonly type: 'stopped';
       readonly stopReason: StopReason;
-      /** Token counts, when the agent reports them. */
-      readonly usage?: Usage;
+      /**
+       * The token counts of the run's session and its subagents, as the last `usage_update` that reported a total
+       * left them, or, from an agent that reports no total, the counts that its prompt response contains. Absent
+       * when the agent reports neither, or cleared its total.
+       */
+      readonly usage?: CumulativeUsage;
       /** The cost of the session's last `usage_update`, when the agent reports one. */
       readonly cost?: Cost;
     };
