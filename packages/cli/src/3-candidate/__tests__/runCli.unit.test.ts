@@ -103,6 +103,39 @@ const v11y = defineGroup({
   defaultCommand: 'check',
 });
 
+interface StoreContext extends RootContext {
+  store: string;
+}
+
+const storeCli = createCli<StoreContext>();
+
+/** A tree that moved `check` into the `store` group and renamed `ls` to `list`, keeping both old names. */
+const memex = rootCli.defineGroup({
+  summary: 'Memex',
+  flags: { verbose: { type: 'boolean', description: 'Verbose', short: 'v' } },
+  deriveContext: (flags, context) => ({ ...context, env: flags.verbose ? 'verbose' : context.env }),
+  commands: {
+    store: rootCli.defineGroup({
+      summary: 'Store',
+      flags: { name: { type: 'string', description: 'Store name', default: 'main' } },
+      deriveContext: (flags, context): StoreContext => ({ ...context, store: flags.name }),
+      commands: {
+        check: storeCli.defineCommand({
+          summary: 'Check the store',
+          flags: { json: { type: 'boolean', description: 'JSON', short: 'j' } },
+          operands: [{ name: 'paths', description: 'Paths', optional: true, variadic: true }],
+          run: ({ context, flags, operands }) => {
+            received.push({ context, flags, operands });
+            return operands.paths?.includes('bad') === true ? 4 : 0;
+          },
+        }),
+      },
+    }),
+    list: defineCommand({ summary: 'List', run: () => 0 }),
+  },
+  deprecatedNames: { check: ['store', 'check'], ls: ['list'] },
+});
+
 describe(runCli, () => {
   afterEach(() => {
     received.length = 0;
@@ -276,6 +309,50 @@ describe(runCli, () => {
         stdout: '',
         stderr: 'tool: The host is unreachable\n',
       });
+    });
+  });
+
+  describe('deprecated names', () => {
+    it('runs the target with its flags, operands, and the context of each group along the path', async () => {
+      await expect(run(['-v', 'check', '-j', 'a', 'b'], memex)).resolves.toMatchObject({ code: 0, stdout: '' });
+      expect(received).toStrictEqual([
+        { context: { env: 'verbose', store: 'main' }, flags: { json: true }, operands: { paths: ['a', 'b'] } },
+      ]);
+    });
+
+    it("returns the target's exit code", async () => {
+      await expect(run(['check', 'bad'], memex)).resolves.toMatchObject({ code: 4 });
+    });
+
+    it.each([
+      [['check'], 'tool check is deprecated; use tool store check\n'],
+      [['ls'], 'tool ls is deprecated; use tool list\n'],
+    ])('writes one warning to stderr for %j', async (argv, warning) => {
+      await expect(run(argv, memex)).resolves.toStrictEqual({ code: 0, stdout: '', stderr: warning });
+    });
+
+    it("prints the target's help, and the warning", async () => {
+      const result = await run(['check', '--help'], memex);
+
+      expect(result.code).toBe(0);
+      expect(result.stdout.startsWith('Usage: tool store check [options] [<paths>...]\n\n')).toBe(true);
+      expect(result.stderr).toBe('tool check is deprecated; use tool store check\n');
+    });
+
+    it("points a usage error to the target's help", async () => {
+      await expect(run(['check', '--bogus'], memex)).resolves.toMatchObject({
+        code: 2,
+        stderr: expect.stringMatching(
+          /^tool check is deprecated; use tool store check\n.*Try 'tool store check --help'\.\n$/s,
+        ),
+      });
+    });
+
+    it('does not suggest a deprecated name for an unknown command', async () => {
+      const { stderr } = await run(['chek'], memex);
+
+      expect(stderr).toContain('Unknown command: chek\n');
+      expect(stderr).not.toContain('Did you mean');
     });
   });
 
