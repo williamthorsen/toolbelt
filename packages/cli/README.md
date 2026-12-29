@@ -93,6 +93,22 @@ process.exitCode = await runCli(process.argv.slice(2), root, {
 
 A command whose context its group does not supply fails to typecheck. The context-free `defineCommand` and `defineGroup` exports nest under any group.
 
+## Deprecated names
+
+A group's `deprecatedNames` keeps an old command name working after a rename or a move, so that the scripts and documents that name it can change after the release that moves it rather than with it. Each name maps to the path of command names, below the group, of the command that it runs:
+
+```ts
+const root = defineGroup({
+  summary: 'Manage notes',
+  commands: { store: defineGroup({ summary: 'Manage the store', commands: { check } }) },
+  deprecatedNames: { check: ['store', 'check'] },
+});
+```
+
+Run as `memex`, `memex check --json` runs `memex store check --json` with the same flags and operands, entering each group along the path as the full command would, and exits with its exit code. Each use writes `memex check is deprecated; use memex store check` to stderr. Help lists no deprecated name, and `memex check --help` prints the help of `memex store check`. `defineGroup` rejects a deprecated name that collides with one of its commands, or whose path does not end at a command; the doc comment of `deprecatedNames` lists every rule.
+
+A group along the path parses none of its own flags, since the path's next name follows it directly, so each of them takes its default. A deprecated name therefore cannot reach a command whose group requires one of its flags.
+
 ## Capturing output
 
 `createTextBuffer` returns a writer that accumulates what is written to it, so that a test or a wrapper can run a CLI in process and read its output afterwards. With the `root` from the usage example above:

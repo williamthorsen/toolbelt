@@ -112,6 +112,20 @@ describe(renderHelp, () => {
     expect(page).toMatch(/\n\nCommands:\n {2}check +Check \(default\)\n {2}fix +Fix\n\n/);
   });
 
+  it("leaves a group's deprecated names out of its commands block", () => {
+    const page = renderHelp(
+      makeGroup({
+        defaultCommand: undefined,
+        commands: { fix: makeCommand({ summary: 'Fix' }) },
+        deprecatedNames: { repair: ['fix'] },
+      }),
+      'v11y',
+    );
+
+    expect(page).toMatch(/\n\nCommands:\n {2}fix +Fix\n\n/);
+    expect(page).not.toContain('repair');
+  });
+
   it('marks the command as required in the usage line of a group without a default command', () => {
     const page = renderHelp(
       makeGroup({ defaultCommand: undefined, commands: { fix: makeCommand({ summary: 'Fix' }) } }),
@@ -243,6 +257,7 @@ function makeGroup(fields: Partial<Group<unknown>>): Group<unknown> {
     flags: {},
     commands: {},
     defaultCommand: 'check',
+    deprecatedNames: {},
     bind: () => ({ node: group, enter: () => ({ rest: [], bindCommand: () => undefined }) }),
     ...fields,
   };

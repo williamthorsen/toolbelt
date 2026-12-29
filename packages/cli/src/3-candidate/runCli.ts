@@ -3,7 +3,7 @@ import process from 'node:process';
 import { findCloseMatch } from '@williamthorsen/toolbelt.strings/candidate';
 
 import { CliError } from './CliError.ts';
-import type { BoundCommand, BoundGroup, CommandNode, RunResult, Writer } from './nodes.ts';
+import type { BoundCommand, BoundGroup, CommandNode, Group, RunResult, Writer } from './nodes.ts';
 import { renderHelp } from './renderHelp.ts';
 import { formatReservedFlagLabel, HELP_FLAG, listReservedFlags, VERSION_FLAG } from './reserved-flags.ts';
 import { resolveLongName } from './resolveLongName.ts';
@@ -18,6 +18,8 @@ import { UsageError } from './UsageError.ts';
  * descends into the named command, or into the default command when the level has no command token. It
  * intercepts `-h`/`--help` at every level before parsing, so that help wins over a parse error at the same
  * level, except after a passthrough command's token; it intercepts `-V`/`--version` at the root alone.
+ * A group's deprecated name stands for its target path: `runCli` writes `<scope> <name> is deprecated; use
+ * <scope> <path>` to `stderr` and walks the path as though it had been given, entering each group along it.
  *
  * A `CliError` thrown by a `deriveContext` or a `run` is written to `stderr` as `<name>: <message>`, and `runCli`
  * returns its `exitCode`. A `UsageError`, whether from parsing, from an unknown or missing command, or thrown by
@@ -84,11 +86,12 @@ export async function runCli<C>(
       const entry = current.enter(remaining, state.baseDir, listReservedLongNames(withVersion));
       const [token] = entry.rest;
       if (token !== undefined && isCommandToken(token)) {
-        const child = entry.bindCommand(token);
+        const [name, ...path] = resolveDeprecatedName(token, node, state.scope);
+        const child = entry.bindCommand(name);
         if (child === undefined) throw new UnknownCommandError(token, Object.keys(node.commands));
         current = child;
-        remaining = entry.rest.slice(1);
-        state.scope.push(token);
+        remaining = [...path, ...entry.rest.slice(1)];
+        state.scope.push(name);
       } else if (node.defaultCommand === undefined) {
         throw new UsageError('A command is required.');
       } else {
@@ -116,6 +119,18 @@ export async function runCli<C>(
       reservedLongNames: listReservedLongNames(withVersion),
     });
     return validateExitCode(result);
+  }
+
+  /**
+   * Returns the path of command names that a token names in a group: the target path of a deprecated name, after
+   * warning of its use, or else the token itself.
+   */
+  function resolveDeprecatedName(token: string, node: Group<never>, scope: readonly string[]): [string, ...string[]] {
+    if (Object.hasOwn(node.commands, token) || !Object.hasOwn(node.deprecatedNames, token)) return [token];
+    const [first, ...rest] = node.deprecatedNames[token] ?? [];
+    if (first === undefined) throw new Error(`Deprecated name '${token}' has an empty path.`);
+    stderr.write(`${[...scope, token].join(' ')} is deprecated; use ${[...scope, first, ...rest].join(' ')}\n`);
+    return [first, ...rest];
   }
 
   /** Writes the help page or the version and returns which it wrote. */

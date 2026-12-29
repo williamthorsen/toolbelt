@@ -115,6 +115,60 @@ describe(defineGroup, () => {
     );
   });
 
+  describe('deprecated names', () => {
+    const store = defineGroup({ summary: 'Store', commands: { check: ping } });
+
+    it('records its deprecated names, or none', () => {
+      const deprecatedNames = { check: ['store', 'check'], p: ['ping'] };
+
+      expect(defineGroup({ summary: 'G', commands: { ping, store }, deprecatedNames }).deprecatedNames).toStrictEqual(
+        deprecatedNames,
+      );
+      expect(defineGroup({ summary: 'G', commands: { ping } }).deprecatedNames).toStrictEqual({});
+    });
+
+    it('throws on a name that is empty or starts with a dash', () => {
+      expect(() => defineGroup({ summary: 'G', commands: { ping }, deprecatedNames: { '': ['ping'] } })).toThrow(
+        /empty or starts with a dash/,
+      );
+      expect(() => defineGroup({ summary: 'G', commands: { ping }, deprecatedNames: { '-p': ['ping'] } })).toThrow(
+        /empty or starts with a dash/,
+      );
+    });
+
+    it('throws on a name that is also a command or a group of the group', () => {
+      for (const name of ['ping', 'store']) {
+        expect(() =>
+          defineGroup({ summary: 'G', commands: { ping, store }, deprecatedNames: { [name]: ['store', 'check'] } }),
+        ).toThrow(/is also one of the group's commands/);
+      }
+    });
+
+    it('throws on a path that does not resolve to a command', () => {
+      const cases: Array<[path: string[], message: RegExp]> = [
+        [[], /empty path/],
+        [['pong'], /names 'pong'/],
+        [['toString'], /names 'toString'/],
+        [['store', 'fix'], /names 'fix'/],
+        [['store'], /ends at the group 'store'/],
+        [['ping', 'x'], /continues past the command 'ping'/],
+      ];
+      for (const [path, message] of cases) {
+        expect(() => defineGroup({ summary: 'G', commands: { ping, store }, deprecatedNames: { old: path } })).toThrow(
+          message,
+        );
+      }
+    });
+
+    it('throws on a path that passes through a deprecated name', () => {
+      const legacy = defineGroup({ summary: 'L', commands: { ping }, deprecatedNames: { p: ['ping'] } });
+
+      expect(() =>
+        defineGroup({ summary: 'G', commands: { legacy }, deprecatedNames: { old: ['legacy', 'p'] } }),
+      ).toThrow(/names 'p'/);
+    });
+  });
+
   it('throws on an invalid flag schema', () => {
     expect(() =>
       defineGroup({
