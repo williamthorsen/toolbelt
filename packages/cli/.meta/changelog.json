@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.15.0",
+    "date": "2026-12-29",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds a `deprecatedNames` option to `defineGroup` in `@williamthorsen/toolbelt.cli`, which maps an old command name, left out of help, to the path of the command that `runCli` runs in its place after writing `<old> is deprecated; use <new>` to stderr. (#839)",
+            "hash": "45c7a027d4fe97674555da19cb7366ea4cdf4ecc",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.14.2",
     "date": "2026-12-25",
     "sections": [

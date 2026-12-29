@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.15.0 — 2026-12-29
+
+### 🎉 Features
+
+- Adds a `deprecatedNames` option to `defineGroup` in `@williamthorsen/toolbelt.cli`, which maps an old command name, left out of help, to the path of the command that `runCli` runs in its place after writing `<old> is deprecated; use <new>` to stderr. (#839)
+
 ## 0.14.2 — 2026-12-25
 
 ### 📦 Dependencies
