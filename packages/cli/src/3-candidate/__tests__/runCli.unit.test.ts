@@ -126,7 +126,7 @@ const memex = rootCli.defineGroup({
           operands: [{ name: 'paths', description: 'Paths', optional: true, variadic: true }],
           run: ({ context, flags, operands }) => {
             received.push({ context, flags, operands });
-            return operands.paths?.includes('bad') === true ? 4 : 0;
+            return operands.paths.includes('bad') ? 4 : 0;
           },
         }),
       },
