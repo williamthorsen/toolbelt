@@ -105,6 +105,13 @@ export interface GroupDefinition<S extends FlagSchema> extends Documentation {
    * group's flags do not claim, splitting a cluster at that flag: `-qw` is read as `-q -w`.
    */
   defaultCommand?: string;
+  /**
+   * Names that keep working after a command moves, each mapped to the path of command names, below the group, of
+   * the command that it runs, such as `{ check: ['store', 'check'] }`. `runCli` warns on each use and help lists
+   * none of them. A name must be non-empty, must not start with a dash, and must not be one of `commands`; its path
+   * must name a command through the `commands` of each group along it.
+   */
+  deprecatedNames?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** A command definition whose arguments arrive unparsed, help flags included. */
@@ -188,6 +195,10 @@ function buildGroup<S extends FlagSchema, C, C2>(
   if (defaultCommand !== undefined && !Object.hasOwn(commands, defaultCommand)) {
     throw new Error(`Default command '${defaultCommand}' is not one of the group's commands.`);
   }
+  const deprecatedNames = definition.deprecatedNames ?? {};
+  for (const [name, path] of Object.entries(deprecatedNames)) {
+    validateDeprecatedName(name, path, commands);
+  }
 
   const group: Group<C> = {
     kind: 'group',
@@ -198,6 +209,7 @@ function buildGroup<S extends FlagSchema, C, C2>(
     flags: definition.flags ?? {},
     commands,
     defaultCommand,
+    deprecatedNames,
     bind: (context): BoundGroup => ({
       node: group,
       enter: (args, baseDir, reservedLongNames) => {
@@ -245,5 +257,30 @@ type PlainGroupDefinition<S extends FlagSchema, C> = GroupDefinition<S> & {
   deriveContext?: (flags: ParsedFlags<S>, context: C) => C;
   commands: Record<string, CommandNode<C>>;
 };
+
+/** Throws a plain `Error` on a deprecated name that is malformed, taken, or whose path does not end at a command. */
+function validateDeprecatedName(
+  name: string,
+  path: readonly string[],
+  commands: Readonly<Record<string, CommandNode<never>>>,
+): void {
+  const label = `Deprecated name '${name}' (${path.join(' ')})`;
+  if (name === '' || name.startsWith('-')) throw new Error(`${label} is empty or starts with a dash.`);
+  if (Object.hasOwn(commands, name)) throw new Error(`${label} is also one of the group's commands.`);
+  if (path.length === 0) throw new Error(`${label} has an empty path.`);
+
+  let level = commands;
+  for (const [index, segment] of path.entries()) {
+    const node = Object.hasOwn(level, segment) ? level[segment] : undefined;
+    if (node === undefined) throw new Error(`${label} names '${segment}', which is not a command or a group.`);
+    const isLast = index === path.length - 1;
+    if (node.kind === 'command') {
+      if (!isLast) throw new Error(`${label} continues past the command '${segment}'.`);
+      return;
+    }
+    if (isLast) throw new Error(`${label} ends at the group '${segment}' rather than a command.`);
+    level = node.commands;
+  }
+}
 
 // endregion | Helpers

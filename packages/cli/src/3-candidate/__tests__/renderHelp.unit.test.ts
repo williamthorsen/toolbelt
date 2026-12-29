@@ -243,6 +243,7 @@ function makeGroup(fields: Partial<Group<unknown>>): Group<unknown> {
     flags: {},
     commands: {},
     defaultCommand: 'check',
+    deprecatedNames: {},
     bind: () => ({ node: group, enter: () => ({ rest: [], bindCommand: () => undefined }) }),
     ...fields,
   };

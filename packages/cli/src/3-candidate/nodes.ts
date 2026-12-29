@@ -37,6 +37,8 @@ export interface Group<C> extends NodeDocs {
   /** The group's commands, typed for inspection; `bind` is what supplies their context. */
   readonly commands: Readonly<Record<string, CommandNode<never>>>;
   readonly defaultCommand: string | undefined;
+  /** Each deprecated name of the group, mapped to the path of command names, below the group, that it runs. */
+  readonly deprecatedNames: Readonly<Record<string, readonly string[]>>;
   /** Supplies the context with which `runCli` enters the group. */
   readonly bind: (context: C) => BoundGroup;
 }
