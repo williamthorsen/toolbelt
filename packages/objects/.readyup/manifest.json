@@ -146,10 +146,10 @@
       ],
       "name": "default",
       "path": "kits/default.js",
-      "readyupVersion": "0.47.5",
+      "readyupVersion": "0.48.0",
       "source": "kits/default.ts",
       "sourceHash": "2b44601c",
-      "targetHash": "98033a9a"
+      "targetHash": "da69546f"
     }
   ]
 }
