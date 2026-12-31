@@ -57,6 +57,13 @@ describe(canonicalizeJson, () => {
     expect(keys).toStrictEqual(['m', '0']);
   });
 
+  it('applies toJSON on a function, as JSON.stringify does', () => {
+    const callable = Object.assign(() => 1, { toJSON: () => ({ z: 1, y: 2 }) });
+
+    expect(canonicalizeJson({ a: callable })).toBe('{"a":{"y":2,"z":1}}');
+    expect(canonicalizeJson(callable)).toBe('{"y":2,"z":1}');
+  });
+
   it('writes raw JSON as its text', () => {
     expect(canonicalizeJson({ b: createRawJson('12345678901234567890'), a: 1 })).toBe(
       '{"a":1,"b":12345678901234567890}',

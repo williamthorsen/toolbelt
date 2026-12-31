@@ -28,7 +28,8 @@ const boxedPrototypesByTag = new Map<string, object>([
 
 /** Calls the value's `toJSON` with its key, as `JSON.stringify` does, and returns the value unchanged without one. */
 function applyToJson(key: string, value: unknown): unknown {
-  const holder = typeof value === 'bigint' ? BigInt.prototype : isObject(value) ? value : undefined;
+  const holder =
+    typeof value === 'bigint' ? BigInt.prototype : isObject(value) || typeof value === 'function' ? value : undefined;
   if (holder === undefined) return value;
   const toJson: unknown = Reflect.get(holder, 'toJSON', value);
   if (typeof toJson !== 'function') return value;
