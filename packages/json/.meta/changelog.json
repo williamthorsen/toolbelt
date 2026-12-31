@@ -1,5 +1,22 @@
 [
   {
+    "version": "0.3.0",
+    "date": "2026-12-31",
+    "sections": [
+      {
+        "title": "🎉 Features",
+        "audience": "all",
+        "items": [
+          {
+            "description": "Adds `canonicalizeJson` to `@williamthorsen/toolbelt.json/proposed`, which writes a value as compact JSON text with the keys of every object sorted in UTF-16 code-unit order, keeps array order, follows `JSON.stringify` for everything else, and throws a `TypeError` for a top-level value without JSON text, a cycle, or a `BigInt`. (#841)",
+            "hash": "0cf30dea2f105c6d150867294247a9e98faf9b00",
+            "entry": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.2.0",
     "date": "2026-12-20",
     "sections": [

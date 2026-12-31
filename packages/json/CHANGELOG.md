@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## 0.3.0 — 2026-12-31
+
+### 🎉 Features
+
+- Adds `canonicalizeJson` to `@williamthorsen/toolbelt.json/proposed`, which writes a value as compact JSON text with the keys of every object sorted in UTF-16 code-unit order, keeps array order, follows `JSON.stringify` for everything else, and throws a `TypeError` for a top-level value without JSON text, a cycle, or a `BigInt`. (#841)
+
 ## 0.2.0 — 2026-12-20
 
 ### 🎉 Features
