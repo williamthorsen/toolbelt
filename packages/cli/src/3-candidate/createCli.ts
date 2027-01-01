@@ -67,7 +67,7 @@ export function createCli<C>(): { defineCommand: DefineCommand<C>; defineGroup: 
  * @category CLI
  * @stage candidate
  */
-export const defineCommand: DefineCommand<unknown> = contextFree.defineCommand;
+export const defineCommand = contextFree.defineCommand;
 
 /** Defines a command that runs with the context `C`. */
 export interface DefineCommand<C> {
@@ -83,7 +83,7 @@ export interface DefineCommand<C> {
  * @category CLI
  * @stage candidate
  */
-export const defineGroup: DefineGroup<unknown> = contextFree.defineGroup;
+export const defineGroup = contextFree.defineGroup;
 
 /**
  * Defines a group whose commands run with the context `C`, or, with `deriveContext`, with the context that it

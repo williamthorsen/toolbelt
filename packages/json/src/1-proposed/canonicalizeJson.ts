@@ -78,8 +78,7 @@ function serializeValue(key: string, input: unknown, ancestors: object[]): strin
   const value = unwrapPrimitive(applyToJson(key, input));
   if (!isObject(value)) {
     // `JSON.stringify` writes leaves and throws for a `BigInt`; it returns `undefined` for the rest, untyped.
-    const text: string | undefined = typeof value === 'function' ? undefined : JSON.stringify(value);
-    return text;
+    return typeof value === 'function' ? undefined : JSON.stringify(value);
   }
   if (isRawJson(value)) return JSON.stringify(value);
   if (ancestors.includes(value)) throw new TypeError('A cyclic structure has no JSON text');

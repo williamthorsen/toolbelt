@@ -74,7 +74,7 @@ describe(handleJobRequest, () => {
     const response = await handleJobRequest(buildPost(), { ...OPTIONS, reserveJob, onError }, mockModel([]));
 
     expect(response.status).toBe(429);
-    const body: unknown = await response.json();
+    const body = await response.json();
     expect(body).toMatchObject({ reason: 'limit-reached', limit: 'site-budget' });
     expect(body).not.toHaveProperty('details');
     expect(onError).toHaveBeenCalledWith(expect.any(TypeError));

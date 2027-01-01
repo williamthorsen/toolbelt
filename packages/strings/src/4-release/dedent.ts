@@ -48,7 +48,7 @@ import { joinLines, splitLines } from '../internal/text-lines.ts';
  * @category String
  * @stage release
  */
-export const dedent: Dedent = createDedent({ valueIndentationStyle: 'none' });
+export const dedent = createDedent({ valueIndentationStyle: 'none' });
 
 /**
  * A `dedent` tag, together with the factory that derives a differently configured one from it.
