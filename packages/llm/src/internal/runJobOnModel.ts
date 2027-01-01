@@ -12,7 +12,7 @@ import {
 } from 'ai';
 
 import { JobRunError } from '../1-proposed/JobRunError.ts';
-import type { Job, JobEvent, JobOutcome, JobTool, RunJobOptions, Usage } from '../types/job.ts';
+import type { Job, JobEvent, JobOutcome, RunJobOptions, Usage } from '../types/job.ts';
 import { assertPositiveInteger } from './assertPositiveInteger.ts';
 import { addUsage, ZERO_USAGE } from './usage.ts';
 
@@ -111,7 +111,7 @@ function buildToolSet(
   onToolFailure: (error: unknown, call: { readonly callId: string; readonly toolName: string }) => void,
 ): ToolSet {
   return Object.fromEntries(
-    Object.entries(tools).map(([name, jobTool]: [string, JobTool]) => [
+    Object.entries(tools).map(([name, jobTool]) => [
       name,
       tool({
         description: jobTool.description,

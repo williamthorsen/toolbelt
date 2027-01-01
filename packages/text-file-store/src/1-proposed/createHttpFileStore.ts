@@ -17,7 +17,7 @@ export function createHttpFileStore(basePath: string, fetchFile: typeof fetch = 
     async list() {
       const response = await fetchFile(basePath);
       if (!response.ok) throw new Error(await readProblemMessage(response, `The store answered ${response.status}.`));
-      const body: unknown = await response.json();
+      const body = await response.json();
       if (!isFileList(body)) throw new Error('The store answered with an unexpected list.');
       return body.files.map(({ name, modifiedAt }) => ({ name, modifiedAt }));
     },
@@ -124,7 +124,7 @@ async function readProblemMessage(response: Response, fallback: string): Promise
 /** Returns every problem of a `{ problems }` body, or one problem with the fallback when the body has none. */
 async function readProblems(response: Response, fallback: string): Promise<StoreProblem[]> {
   const body = await readJson(response);
-  const problems: unknown = isRecord(body) ? body['problems'] : undefined;
+  const problems = isRecord(body) ? body['problems'] : undefined;
   if (Array.isArray(problems) && problems.length > 0 && problems.every((problem) => isProblem(problem))) {
     return problems;
   }

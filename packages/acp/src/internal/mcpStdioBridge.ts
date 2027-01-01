@@ -11,7 +11,7 @@ import type { Readable, Writable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 
 /** The URL of this module, which the client passes to Node as the bridge's entry point. */
-export const bridgeModuleUrl: string = import.meta.url;
+export const bridgeModuleUrl = import.meta.url;
 
 /** The environment variable that names the endpoint. */
 export const BRIDGE_URL_VARIABLE = 'TOOLBELT_ACP_MCP_URL';

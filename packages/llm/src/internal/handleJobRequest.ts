@@ -1,7 +1,7 @@
 import type { LanguageModel } from 'ai';
 
 import type { JobHandlerOptions, JobRefusalReason, JobReservation, JobSettlement } from '../types/endpoint.ts';
-import type { Job, Usage } from '../types/job.ts';
+import type { Job } from '../types/job.ts';
 import { assertPositiveInteger } from './assertPositiveInteger.ts';
 import { encodeStreamEvent, JOB_FAILURE_BODY, type JobRefusalBody, REFUSAL_STATUSES } from './jobStream.ts';
 import { runJobOnModel } from './runJobOnModel.ts';
@@ -223,7 +223,7 @@ async function pumpJob<Result>(
     if (!signals.cancel.aborted) controller.enqueue(encoder.encode(encodeStreamEvent(...event)));
   }
 
-  let usage: Usage = ZERO_USAGE;
+  let usage = ZERO_USAGE;
   let settlement: JobSettlement;
   try {
     const outcome = await runJobOnModel(job, model, {
