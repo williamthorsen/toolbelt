@@ -66,23 +66,21 @@ describe(hasOwnProperty, () => {
     }
   });
 
-  it('correctly narrows the type', () => {
-    const nDict = { n: 1 };
-    const sDict = { s: 's' };
-    function fn(value: { n: number }): number;
-    function fn(value: { s: string }): string;
-    function fn(value: { n: number } | { s: string }): boolean | number | string {
-      // These lines will not compile unless the type is correctly narrowed.
+  it('narrows each member of a union target to the type of its property', () => {
+    function readValue(value: { n: number } | { s: string }): number | string | undefined {
       if (hasOwnProperty(value, 'n')) {
+        expectTypeOf(value.n).toEqualTypeOf<number>();
         return value.n;
       }
       if (hasOwnProperty(value, 's')) {
+        expectTypeOf(value.s).toEqualTypeOf<string>();
         return value.s;
       }
-      return false;
+      return undefined;
     }
-    expectTypeOf(fn(nDict)).toEqualTypeOf<number>();
-    expectTypeOf(fn(sDict)).toEqualTypeOf<string>();
+
+    expect(readValue({ n: 1 })).toBe(1);
+    expect(readValue({ s: 's' })).toBe('s');
   });
 
   it('can infer type when the key type is a superset of the object keys', () => {
